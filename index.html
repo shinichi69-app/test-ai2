@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<meta name="description" content="JARVIS AI Assistant - Multi API + Energy Matter HUD + API Inspector"/>
+<meta name="description" content="JARVIS AI Assistant - Multi API + Energy Matter HUD + Auto Model Detect"/>
 <meta name="theme-color" content="#001a33"/>
 <title>J.A.R.V.I.S - Multi API AI Assistant</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='40' fill='%2300d4ff'/></svg>">
@@ -137,7 +137,6 @@ body::after{
 
 <div class="top-bar">
   <div class="provider-badge" id="providerBadge">—</div>
-  <!-- NEW BUTTON: API INSPECTOR -->
   <button id="inspectBtn" class="icon-btn" aria-label="ตรวจสอบ API" title="ตรวจสอบ API">🔍</button>
   <button id="toggleSettings" class="icon-btn" aria-label="ตั้งค่า" title="ตั้งค่า">⚙️</button>
 </div>
@@ -150,7 +149,6 @@ body::after{
       <button class="inspector-close" id="closeInspector">×</button>
     </div>
     <div id="inspectorContent">
-      <!-- Data will be injected here by JS -->
       <div style="text-align:center;color:#70eaff;padding:20px;">Analyzing...</div>
     </div>
   </div>
@@ -206,11 +204,11 @@ body::after{
     </div>
     <div>
       <label class="setting-label" for="modelSelect">MODEL</label>
-      <select id="modelSelect"></select>
+      <select id="modelSelect"><option value="">-- รอการตรวจจับ --</option></select>
     </div>
     <div class="setting-full">
       <label class="setting-label" for="apiKey">API KEY</label>
-      <input type="password" id="apiKey" placeholder="ใส่ API Key ของค่ายที่เลือก..." autocomplete="off" spellcheck="false" />
+      <input type="password" id="apiKey" placeholder="วาง API Key ที่นี่ แล้วกด SAVE CONFIG..." autocomplete="off" spellcheck="false" />
     </div>
     <div class="setting-full" id="customUrlWrap" hidden>
       <label class="setting-label" for="customUrl">CUSTOM ENDPOINT</label>
@@ -232,9 +230,8 @@ body::after{
       <button id="testApiBtn" class="btn ghost">TEST API</button>
     </div>
     <div class="api-note">
-      <b>หมายเหตุ:</b> API Key ถูกเก็บไว้ใน browser ของเครื่องนี้เท่านั้นตามโค้ดนี้
-      การเรียก API จาก HTML โดยตรงอาจถูกจำกัดด้วย CORS ของผู้ให้บริการบางราย
-      หากใช้จริงในงาน production ควรย้าย API Key ไป backend/proxy
+      <b>หมายเหตุ:</b> เมื่อกด SAVE CONFIG ระบบจะดึงรายชื่อโมเดลที่ถูกต้องจาก API Key ของคุณให้อัตโนมัติ
+      หากติดปัญหา CORS ในเบราว์เซอร์ ระบบจะใช้รายการโมเดลมาตรฐานแทน
     </div>
   </div>
 </div>
@@ -248,7 +245,7 @@ body::after{
 
 <script>
 /* ============================================================
-   JARVIS MULTI-API + ENERGY MATTER + API INSPECTOR
+   JARVIS MULTI-API + ENERGY MATTER + AUTO MODEL DETECT
    ============================================================ */
 
 const core=document.getElementById('core');
@@ -280,7 +277,6 @@ const particleCount=document.getElementById('particleCount');
 const energyPct=document.getElementById('energyPct');
 const latencyEl=document.getElementById('latency');
 
-// Inspector Elements
 const inspectBtn = document.getElementById('inspectBtn');
 const inspectorOverlay = document.getElementById('inspectorOverlay');
 const closeInspector = document.getElementById('closeInspector');
@@ -298,49 +294,32 @@ let conversationHistory=[{
    ============================================================ */
 const PROVIDERS={
   gemini:{
-    name:'Google (Gemini)',
-    company:'Google LLC',
-    className:'gemini',
+    name:'Google (Gemini)', company:'Google LLC', className:'gemini',
     url:'https://generativelanguage.googleapis.com/v1beta/models/',
-    models:['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-3-flash','gemini-3.1-flash-lite'],
-    type:'gemini',
-    version:'v1beta'
+    fallbackModels:['gemini-1.5-flash','gemini-1.5-pro','gemini-2.0-flash-exp'],
+    type:'gemini', version:'v1beta'
   },
   openai:{
-    name:'OpenAI GPT',
-    company:'OpenAI, Inc.',
-    className:'openai',
+    name:'OpenAI GPT', company:'OpenAI, Inc.', className:'openai',
     url:'https://api.openai.com/v1/chat/completions',
-    models:['gpt-4o-mini','gpt-4o','gpt-4.1-mini','gpt-4.1'],
-    type:'openai',
-    version:'v1'
+    fallbackModels:['gpt-4o-mini','gpt-4o','gpt-4-turbo'],
+    type:'openai', version:'v1'
   },
   groq:{
-    name:'Groq Cloud',
-    company:'Groq, Inc.',
-    className:'groq',
+    name:'Groq Cloud', company:'Groq, Inc.', className:'groq',
     url:'https://api.groq.com/openai/v1/chat/completions',
-    models:['llama-3.3-70b-versatile','llama-3.1-8b-instant','openai/gpt-oss-120b','openai/gpt-oss-20b'],
-    type:'openai',
-    version:'v1 (Compat)'
+    fallbackModels:['llama-3.3-70b-versatile','llama-3.1-8b-instant','mixtral-8x7b-32768'],
+    type:'openai', version:'v1 (Compat)'
   },
   openrouter:{
-    name:'OpenRouter',
-    company:'OpenRouter AI',
-    className:'openrouter',
+    name:'OpenRouter', company:'OpenRouter AI', className:'openrouter',
     url:'https://openrouter.ai/api/v1/chat/completions',
-    models:['openai/gpt-4o-mini','google/gemini-2.5-flash','meta-llama/llama-3.3-70b-instruct','qwen/qwen3-32b'],
-    type:'openai',
-    version:'v1 (Aggregator)'
+    fallbackModels:['openai/gpt-4o-mini','google/gemini-flash-1.5','meta-llama/llama-3.1-8b-instruct'],
+    type:'openai', version:'v1 (Aggregator)'
   },
   custom:{
-    name:'Custom Endpoint',
-    company:'Unknown / Self-Hosted',
-    className:'custom',
-    url:'',
-    models:['custom-model'],
-    type:'openai',
-    version:'Custom'
+    name:'Custom Endpoint', company:'Unknown / Self-Hosted', className:'custom',
+    url:'', fallbackModels:['custom-model'], type:'openai', version:'Custom'
   }
 };
 
@@ -353,32 +332,113 @@ function loadProviderConfig(){
   temperatureInput.value=localStorage.getItem('jarvis_temperature')||'.7';
   refreshProviderUI(false);
 }
+
 function refreshProviderUI(loadKey=true){
   const cfg=PROVIDERS[providerSelect.value];
-  modelSelect.innerHTML='';
-  cfg.models.forEach(m=>{
+  modelSelect.innerHTML='<option value="">-- กำลังโหลด --</option>';
+  cfg.fallbackModels.forEach(m=>{
     const o=document.createElement('option');o.value=m;o.textContent=m;modelSelect.appendChild(o);
   });
   const savedModel=localStorage.getItem('jarvis_'+providerSelect.value+'_model');
-  if(savedModel && cfg.models.includes(savedModel)) modelSelect.value=savedModel;
+  if(savedModel) modelSelect.value=savedModel;
   if(loadKey) apiKeyInput.value=localStorage.getItem(storageKey(providerSelect.value))||'';
   customUrlWrap.hidden=providerSelect.value!=='custom';
   providerBadge.textContent='● '+cfg.name;
   providerBadge.className='provider-badge '+cfg.className;
 }
 providerSelect.addEventListener('change',()=>refreshProviderUI(true));
-modelSelect.addEventListener('change',()=>localStorage.setItem('jarvis_'+providerSelect.value+'_model',modelSelect.value));
-saveApiBtn.addEventListener('click',()=>{
-  localStorage.setItem(storageKey(providerSelect.value),apiKeyInput.value.trim());
-  localStorage.setItem('jarvis_provider',providerSelect.value);
-  localStorage.setItem('jarvis_lang',langSelect.value);
-  localStorage.setItem('jarvis_custom_url',customUrl.value.trim());
-  localStorage.setItem('jarvis_temperature',temperatureInput.value);
-  localStorage.setItem('jarvis_'+providerSelect.value+'_model',modelSelect.value);
-  setStatus('✓ CONFIG SAVED');
-  setTimeout(()=>setStatus('SYSTEM READY'),1200);
+
+// ✅ AUTO-DETECT MODELS ON SAVE
+saveApiBtn.addEventListener('click', async () => {
+  const key = apiKeyInput.value.trim();
+  if (!key) {
+    setStatus('⚠ กรุณาใส่ API Key');
+    return;
+  }
+  
+  // 1. Save basic config
+  localStorage.setItem(storageKey(providerSelect.value), key);
+  localStorage.setItem('jarvis_provider', providerSelect.value);
+  localStorage.setItem('jarvis_lang', langSelect.value);
+  localStorage.setItem('jarvis_custom_url', customUrl.value.trim());
+  localStorage.setItem('jarvis_temperature', temperatureInput.value);
+  
+  // 2. Trigger Auto-Detect
+  setStatus('🔍 SCANNING API MODELS...');
+  const originalBtnText = saveApiBtn.textContent;
+  saveApiBtn.textContent = 'SCANNING...';
+  saveApiBtn.disabled = true;
+  
+  try {
+    const cfg = getApiConfig();
+    const realModels = await fetchModelsFromAPI(cfg);
+    
+    if (realModels && realModels.length > 0) {
+      modelSelect.innerHTML = '';
+      realModels.forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m.id || m.name;
+        opt.textContent = m.id || m.name;
+        modelSelect.appendChild(opt);
+      });
+      
+      // Auto-select the best/fastest model (prefer mini, flash, fast, 8b)
+      const preferred = realModels.find(m => (m.id || m.name).match(/mini|flash|fast|sonnet|haiku|8b|instant/i)) || realModels[0];
+      const selectedModel = preferred.id || preferred.name;
+      modelSelect.value = selectedModel;
+      localStorage.setItem('jarvis_' + providerSelect.value + '_model', selectedModel);
+      
+      setStatus(`✓ SAVED & DETECTED: ${selectedModel}`);
+      addMessage('ai', `✅ ระบบตรวจสอบพบ API Key ที่ถูกต้อง และโหลดรายชื่อโมเดล ${realModels.length} รายการเรียบร้อยแล้ว (เลือกใช้: ${selectedModel})`);
+    } else {
+      throw new Error('No models found');
+    }
+  } catch (e) {
+    console.warn('Auto-detect failed, using fallback:', e);
+    refreshProviderUI(false); // Fallback to hardcoded list
+    setStatus('✓ CONFIG SAVED (ใช้รายการโมเดลมาตรฐาน)');
+    addMessage('ai', `⚠ บันทึกการตั้งค่าแล้ว แต่ไม่สามารถดึงรายชื่อโมเดลอัตโนมัติได้ (อาจติด CORS หรือ Key ผิด) กรุณาเลือกโมเดลจากเมนูด้วยตนเอง`);
+  } finally {
+    saveApiBtn.textContent = originalBtnText;
+    saveApiBtn.disabled = false;
+    setTimeout(() => { if(statusEl.textContent.includes('SCANNING') || statusEl.textContent.includes('SAVED')) setStatus('SYSTEM READY'); }, 4000);
+  }
 });
-toggleSettings.addEventListener('click',()=>settingsPanel.hidden=!settingsPanel.hidden);
+
+// ✅ FETCH MODELS FROM API
+async function fetchModelsFromAPI(cfg) {
+  const provider = providerSelect.value;
+  let url = '';
+  let headers = { 'Content-Type': 'application/json' };
+  
+  if (provider === 'gemini') {
+    url = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(cfg.key)}`;
+  } else if (provider === 'openai') {
+    url = 'https://api.openai.com/v1/models';
+    headers['Authorization'] = `Bearer ${cfg.key}`;
+  } else if (provider === 'groq') {
+    url = 'https://api.groq.com/openai/v1/models';
+    headers['Authorization'] = `Bearer ${cfg.key}`;
+  } else if (provider === 'openrouter') {
+    url = 'https://openrouter.ai/api/v1/models';
+    headers['Authorization'] = `Bearer ${cfg.key}`;
+  } else if (provider === 'custom') {
+    url = cfg.customUrl.replace('/chat/completions', '/models') || cfg.customUrl + '/models';
+    headers['Authorization'] = `Bearer ${cfg.key}`;
+  }
+
+  if (!url) return null;
+
+  const res = await fetch(url, { method: 'GET', headers });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const data = await res.json();
+  
+  if (provider === 'gemini') {
+    return (data.models || []).map(m => ({ id: m.name.replace('models/', '') }));
+  } else {
+    return data.data || [];
+  }
+}
 
 function getApiConfig(){
   const key=apiKeyInput.value.trim();
@@ -400,12 +460,7 @@ function buildOpenAIHeaders(cfg){
 
 async function callOpenAICompatible(cfg,messages){
   const url=providerSelect.value==='custom'?cfg.customUrl:cfg.url;
-  const body={
-    model:cfg.model,
-    messages,
-    temperature:Number(temperatureInput.value)||.7,
-    max_tokens:500
-  };
+  const body={model:cfg.model,messages,temperature:Number(temperatureInput.value)||.7,max_tokens:500};
   const res=await fetch(url,{method:'POST',headers:buildOpenAIHeaders(cfg),body:JSON.stringify(body)});
   const data=await res.json().catch(()=>({}));
   if(!res.ok) throw new Error(data.error?.message||data.message||`HTTP ${res.status}`);
@@ -414,36 +469,17 @@ async function callOpenAICompatible(cfg,messages){
   return String(reply).trim();
 }
 
-/* ============================================================
-   GEMINI API FUNCTION (Free Tier / v1beta)
-   ============================================================ */
 async function callGemini(cfg,messages){
   const url=PROVIDERS.gemini.url+encodeURIComponent(cfg.model)+':generateContent?key='+encodeURIComponent(cfg.key);
-  
-  // แปลงข้อความบทสนทนาให้ตรงโครงสร้าง Gemini
-  const contents=messages.filter(m=>m.role!=='system').map(m=>({
-    role:m.role==='assistant'?'model':'user',
-    parts:[{text:m.content}]
-  }));
-  
+  const contents=messages.filter(m=>m.role!=='system').map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]}));
   const system=messages.find(m=>m.role==='system');
   const body={contents};
-  
   if(system) body.systemInstruction={parts:[{text:system.content}]};
-  body.generationConfig={
-    temperature:Number(temperatureInput.value)||.7,
-    maxOutputTokens:500
-  };
+  body.generationConfig={temperature:Number(temperatureInput.value)||.7,maxOutputTokens:500};
   
-  const res=await fetch(url,{
-    method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body:JSON.stringify(body)
-  });
-  
+  const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   const data=await res.json().catch(()=>({}));
   if(!res.ok) throw new Error(data.error?.message||`HTTP ${res.status}`);
-  
   const reply=data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('').trim();
   if(!reply) throw new Error('Gemini ไม่ส่งข้อความตอบกลับ');
   return reply;
@@ -588,7 +624,7 @@ document.addEventListener('keydown',e=>{
    ============================================================ */
 function updateInspector(){
   const cfg = PROVIDERS[providerSelect.value];
-  const model = modelSelect.value;
+  const model = modelSelect.value || 'Not Selected';
   const hasKey = !!apiKeyInput.value.trim();
   const endpoint = providerSelect.value === 'custom' ? customUrl.value : cfg.url;
   
@@ -601,7 +637,6 @@ function updateInspector(){
     <div class="inspect-row"><span class="inspect-label">API KEY STATUS</span><span class="inspect-val" style="color:${hasKey?'#00ffaa':'#ff3366'}">${hasKey?'DETECTED':'MISSING'}</span></div>
     <div class="inspect-row"><span class="inspect-label">LAST LATENCY</span><span class="inspect-val">${currentLatency > 0 ? currentLatency + ' ms' : '--'}</span></div>
   `;
-  
   inspectorContent.innerHTML = html;
 }
 
@@ -609,18 +644,13 @@ inspectBtn.addEventListener('click', () => {
   updateInspector();
   inspectorOverlay.classList.add('show');
 });
-
-closeInspector.addEventListener('click', () => {
-  inspectorOverlay.classList.remove('show');
-});
-
+closeInspector.addEventListener('click', () => inspectorOverlay.classList.remove('show'));
 inspectorOverlay.addEventListener('click', (e) => {
   if (e.target === inspectorOverlay) inspectorOverlay.classList.remove('show');
 });
 
 /* ============================================================
    ENERGY MATTER FIELD
-   มวลสารอนุภาค + เส้นพลังงาน + orbital flow
    ============================================================ */
 const canvas=document.getElementById('energyCanvas'),ctx=canvas.getContext('2d');
 let W=0,H=0,dpr=1,particles=[],mouse={x:-9999,y:-9999,active:false},energyLevel=.74;
@@ -648,7 +678,6 @@ function drawEnergyMatter(time){
   ctx.clearRect(0,0,W,H);
   const cx=W/2,cy=H/2;
   const activity=processing?1.45:(isListening?1.25:(speechSynthesis.speaking?1.35:1));
-  const attract=processing?1.8:1;
   energyLevel=.65+.12*Math.sin(time*.0013)+(speechSynthesis.speaking?.2:0);
   energyPct.textContent=Math.round(Math.max(0,Math.min(100,energyLevel*100)))+'%';
   fieldPct.textContent=Math.round(88+10*Math.sin(time*.0007))+'%';
@@ -681,7 +710,6 @@ function drawEnergyMatter(time){
     }
   }
 
-  /* dynamic connections */
   for(let i=0;i<particles.length;i+=2){
     for(let j=i+1;j<Math.min(i+9,particles.length);j++){
       const a=particles[i],b=particles[j],dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy);
@@ -692,7 +720,6 @@ function drawEnergyMatter(time){
     }
   }
 
-  /* energy tendrils flowing around the core */
   for(let k=0;k<7;k++){
     const base=time*.0007*(k%2?-.8:.65)+k;
     ctx.beginPath();
@@ -720,8 +747,6 @@ loadProviderConfig();
 resizeCanvas();
 requestAnimationFrame(drawEnergyMatter);
 console.log('%c🤖 JARVIS Multi-API System Online','color:#00d4ff;font-size:16px;font-weight:bold');
-console.log('Providers: Gemini (Free) / OpenAI / Groq / OpenRouter / Custom');
-console.log('Energy Matter Field: ONLINE');
 
 if(!apiKeyInput.value){
   settingsPanel.hidden=false;
