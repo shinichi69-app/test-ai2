@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<meta name="description" content="JARVIS AI Assistant - Multi API + Energy Matter HUD + Auto Model Detect"/>
+<meta name="description" content="JARVIS AI Assistant - Multi API + Energy Matter HUD + CORS Proxy"/>
 <meta name="theme-color" content="#001a33"/>
 <title>J.A.R.V.I.S - Multi API AI Assistant</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='40' fill='%2300d4ff'/></svg>">
@@ -28,7 +28,6 @@ body::after{
 }
 @keyframes gridMove{from{transform:translate(0,0)}to{transform:translate(40px,40px)}}
 
-/* ENERGY MATTER FIELD */
 #energyCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 .energy-vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.5) 100%)}
 .energy-scan{position:fixed;left:0;right:0;height:1px;top:-5%;z-index:3;pointer-events:none;background:linear-gradient(90deg,transparent,#00d4ff,transparent);box-shadow:0 0 20px #00d4ff;opacity:.25;animation:scan 8s linear infinite}
@@ -98,6 +97,11 @@ body::after{
 .settings select option{background:#001a33;color:#00d4ff}.setting-actions{display:flex;gap:8px;grid-column:1/-1}.setting-actions .btn{padding:9px 15px;font-size:10px;letter-spacing:1px}
 .api-note{font-size:10px;line-height:1.5;color:rgba(170,235,255,.6);grid-column:1/-1}.api-note b{color:#00ffaa}
 
+/* Checkbox Style for Proxy */
+.checkbox-row{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:8px;background:rgba(255,165,0,.1);border:1px solid rgba(255,165,0,.3);border-radius:6px;margin-top:5px}
+.checkbox-row input[type="checkbox"]{width:18px;height:18px;accent-color:#ff9944;cursor:pointer}
+.checkbox-row label{font-size:12px;color:#ffcc80;cursor:pointer;letter-spacing:1px}
+
 /* INSPECTOR MODAL */
 .inspector-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;display:flex;justify-content:center;align-items:center;backdrop-filter:blur(5px);opacity:0;pointer-events:none;transition:.3s}
 .inspector-overlay.show{opacity:1;pointer-events:auto}
@@ -111,14 +115,13 @@ body::after{
 .inspect-val{color:#fff;font-family:'Courier New',monospace;font-size:13px;text-align:right;max-width:60%;word-break:break-all}
 .inspect-val.highlight{color:#00ffaa;text-shadow:0 0 5px rgba(0,255,170,.5)}
 
-/* HUD DATA */
 .hud-data{position:fixed;right:20px;bottom:20px;z-index:20;text-align:right;font:9px/1.7 'Courier New',monospace;letter-spacing:1px;color:rgba(0,212,255,.45);pointer-events:none}
 .hud-data b{color:rgba(0,255,170,.8)}
 
 @media(max-width:600px){
  .hud{padding:20px 15px;gap:15px}.rings-wrapper{width:240px;height:240px}.ring-1{width:160px;height:160px}.ring-2{width:200px;height:200px}.ring-3{width:240px;height:240px}.ring-4{width:220px;height:100px}.core{width:100px;height:100px}
  .btn{padding:12px 18px;font-size:11px;letter-spacing:2px}.transcript{max-height:150px;font-size:13px}.top-bar{top:10px;right:10px}.provider-badge{font-size:10px;padding:5px 10px}.icon-btn{width:36px;height:36px;font-size:16px}
- .system-readout{top:10px;left:10px;font-size:8px}.hud-data{right:10px;bottom:10px;font-size:7px}.settings{grid-template-columns:1fr}.setting-full,.setting-actions,.api-note{grid-column:auto}
+ .system-readout{top:10px;left:10px;font-size:8px}.hud-data{right:10px;bottom:10px;font-size:7px}.settings{grid-template-columns:1fr}.setting-full,.setting-actions,.api-note,.checkbox-row{grid-column:auto}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important}}
 </style>
@@ -141,47 +144,33 @@ body::after{
   <button id="toggleSettings" class="icon-btn" aria-label="ตั้งค่า" title="ตั้งค่า">⚙️</button>
 </div>
 
-<!-- INSPECTOR MODAL -->
 <div class="inspector-overlay" id="inspectorOverlay">
   <div class="inspector-box">
     <div class="inspector-header">
       <span class="inspector-title">API DIAGNOSTIC</span>
       <button class="inspector-close" id="closeInspector">×</button>
     </div>
-    <div id="inspectorContent">
-      <div style="text-align:center;color:#70eaff;padding:20px;">Analyzing...</div>
-    </div>
+    <div id="inspectorContent"><div style="text-align:center;color:#70eaff;padding:20px;">Analyzing...</div></div>
   </div>
 </div>
 
 <div class="hud">
   <div class="rings-wrapper">
-    <div class="ring ring-1"></div>
-    <div class="ring ring-2"></div>
-    <div class="ring ring-3"></div>
-    <div class="ring ring-4"></div>
-    <div class="core" id="core">
-      <div class="core-inner"></div>
-      <div class="core-pulse"></div>
-    </div>
+    <div class="ring ring-1"></div><div class="ring ring-2"></div><div class="ring ring-3"></div><div class="ring ring-4"></div>
+    <div class="core" id="core"><div class="core-inner"></div><div class="core-pulse"></div></div>
   </div>
 
   <div class="waveform" id="waveform">
-    <span></span><span></span><span></span><span></span><span></span>
-    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
   </div>
 
   <div class="status" id="status" aria-live="polite">SYSTEM READY</div>
   <div class="transcript" id="transcript" role="log" aria-live="polite" aria-label="บทสนทนา"></div>
 
-  <div class="typing" id="typing" hidden aria-hidden="true">
-    <span></span><span></span><span></span>
-  </div>
+  <div class="typing" id="typing" hidden aria-hidden="true"><span></span><span></span><span></span></div>
 
   <div class="controls">
-    <button id="listenBtn" class="btn" aria-label="เริ่มฟังเสียง">
-      <span class="dot"></span> ACTIVATE
-    </button>
+    <button id="listenBtn" class="btn" aria-label="เริ่มฟังเสียง"><span class="dot"></span> ACTIVATE</button>
     <button id="stopBtn" class="btn ghost" aria-label="หยุดพูด" hidden>⏹ STOP</button>
     <button id="clearBtn" class="btn ghost" aria-label="ล้างบทสนทนา">CLEAR</button>
   </div>
@@ -208,12 +197,19 @@ body::after{
     </div>
     <div class="setting-full">
       <label class="setting-label" for="apiKey">API KEY</label>
-      <input type="password" id="apiKey" placeholder="วาง API Key ที่นี่ แล้วกด SAVE CONFIG..." autocomplete="off" spellcheck="false" />
+      <input type="password" id="apiKey" placeholder="วาง API Key ที่นี่..." autocomplete="off" spellcheck="false" />
     </div>
     <div class="setting-full" id="customUrlWrap" hidden>
       <label class="setting-label" for="customUrl">CUSTOM ENDPOINT</label>
       <input type="text" id="customUrl" placeholder="https://your-server.example/v1/chat/completions" />
     </div>
+    
+    <!-- CORS PROXY OPTION -->
+    <div class="checkbox-row">
+      <input type="checkbox" id="useProxy" />
+      <label for="useProxy">🛡️ เปิดใช้ CORS Proxy (แนะนำหากเจอปัญหาถูกบล็อก/Connection Refused)</label>
+    </div>
+
     <div>
       <label class="setting-label" for="langSelect">VOICE LANGUAGE</label>
       <select id="langSelect">
@@ -230,8 +226,8 @@ body::after{
       <button id="testApiBtn" class="btn ghost">TEST API</button>
     </div>
     <div class="api-note">
-      <b>หมายเหตุ:</b> เมื่อกด SAVE CONFIG ระบบจะดึงรายชื่อโมเดลที่ถูกต้องจาก API Key ของคุณให้อัตโนมัติ
-      หากติดปัญหา CORS ในเบราว์เซอร์ ระบบจะใช้รายการโมเดลมาตรฐานแทน
+      <b>หมายเหตุ:</b> การเปิด CORS Proxy จะส่งคำขอผ่านเซิร์ฟเวอร์ตัวกลางเพื่อแก้ปัญหา Browser บล็อกการเชื่อมต่อ 
+      เหมาะสำหรับผู้ที่เปิดไฟล์ HTML จากเครื่องโดยตรง (file://) หรือเจอ Error CORS
     </div>
   </div>
 </div>
@@ -245,7 +241,7 @@ body::after{
 
 <script>
 /* ============================================================
-   JARVIS MULTI-API + ENERGY MATTER + AUTO MODEL DETECT
+   JARVIS MULTI-API + CORS PROXY SUPPORT
    ============================================================ */
 
 const core=document.getElementById('core');
@@ -276,6 +272,7 @@ const fieldPct=document.getElementById('fieldPct');
 const particleCount=document.getElementById('particleCount');
 const energyPct=document.getElementById('energyPct');
 const latencyEl=document.getElementById('latency');
+const useProxyCheck = document.getElementById('useProxy');
 
 const inspectBtn = document.getElementById('inspectBtn');
 const inspectorOverlay = document.getElementById('inspectorOverlay');
@@ -323,6 +320,12 @@ const PROVIDERS={
   }
 };
 
+// ✅ CORS PROXY HELPER
+const CORS_PROXY = 'https://corsproxy.io/?';
+function wrapUrl(url) {
+  return useProxyCheck.checked ? CORS_PROXY + encodeURIComponent(url) : url;
+}
+
 function storageKey(provider){return 'jarvis_'+provider+'_api_key'}
 function loadProviderConfig(){
   const p=localStorage.getItem('jarvis_provider')||'gemini';
@@ -330,6 +333,7 @@ function loadProviderConfig(){
   langSelect.value=localStorage.getItem('jarvis_lang')||'th-TH';
   customUrl.value=localStorage.getItem('jarvis_custom_url')||'';
   temperatureInput.value=localStorage.getItem('jarvis_temperature')||'.7';
+  useProxyCheck.checked = localStorage.getItem('jarvis_use_proxy') === 'true';
   refreshProviderUI(false);
 }
 
@@ -347,23 +351,24 @@ function refreshProviderUI(loadKey=true){
   providerBadge.className='provider-badge '+cfg.className;
 }
 providerSelect.addEventListener('change',()=>refreshProviderUI(true));
+useProxyCheck.addEventListener('change', () => {
+  localStorage.setItem('jarvis_use_proxy', useProxyCheck.checked);
+  setStatus(useProxyCheck.checked ? '🛡️ PROXY MODE ON' : 'DIRECT MODE');
+  setTimeout(()=>setStatus('SYSTEM READY'), 1500);
+});
 
 // ✅ AUTO-DETECT MODELS ON SAVE
 saveApiBtn.addEventListener('click', async () => {
   const key = apiKeyInput.value.trim();
-  if (!key) {
-    setStatus('⚠ กรุณาใส่ API Key');
-    return;
-  }
+  if (!key) { setStatus('⚠ กรุณาใส่ API Key'); return; }
   
-  // 1. Save basic config
   localStorage.setItem(storageKey(providerSelect.value), key);
   localStorage.setItem('jarvis_provider', providerSelect.value);
   localStorage.setItem('jarvis_lang', langSelect.value);
   localStorage.setItem('jarvis_custom_url', customUrl.value.trim());
   localStorage.setItem('jarvis_temperature', temperatureInput.value);
+  localStorage.setItem('jarvis_use_proxy', useProxyCheck.checked);
   
-  // 2. Trigger Auto-Detect
   setStatus('🔍 SCANNING API MODELS...');
   const originalBtnText = saveApiBtn.textContent;
   saveApiBtn.textContent = 'SCANNING...';
@@ -382,7 +387,6 @@ saveApiBtn.addEventListener('click', async () => {
         modelSelect.appendChild(opt);
       });
       
-      // Auto-select the best/fastest model (prefer mini, flash, fast, 8b)
       const preferred = realModels.find(m => (m.id || m.name).match(/mini|flash|fast|sonnet|haiku|8b|instant/i)) || realModels[0];
       const selectedModel = preferred.id || preferred.name;
       modelSelect.value = selectedModel;
@@ -390,14 +394,12 @@ saveApiBtn.addEventListener('click', async () => {
       
       setStatus(`✓ SAVED & DETECTED: ${selectedModel}`);
       addMessage('ai', `✅ ระบบตรวจสอบพบ API Key ที่ถูกต้อง และโหลดรายชื่อโมเดล ${realModels.length} รายการเรียบร้อยแล้ว (เลือกใช้: ${selectedModel})`);
-    } else {
-      throw new Error('No models found');
-    }
+    } else { throw new Error('No models found'); }
   } catch (e) {
-    console.warn('Auto-detect failed, using fallback:', e);
-    refreshProviderUI(false); // Fallback to hardcoded list
-    setStatus('✓ CONFIG SAVED (ใช้รายการโมเดลมาตรฐาน)');
-    addMessage('ai', `⚠ บันทึกการตั้งค่าแล้ว แต่ไม่สามารถดึงรายชื่อโมเดลอัตโนมัติได้ (อาจติด CORS หรือ Key ผิด) กรุณาเลือกโมเดลจากเมนูด้วยตนเอง`);
+    console.warn('Auto-detect failed:', e);
+    refreshProviderUI(false);
+    setStatus('✓ CONFIG SAVED (ใช้รายการมาตรฐาน)');
+    addMessage('ai', `⚠ บันทึกแล้ว แต่ไม่สามารถดึงรายชื่อโมเดลได้ (อาจติด CORS หรือ Key ผิด) หากยังไม่ได้ผล ให้ลองติ๊กถูก "เปิดใช้ CORS Proxy" แล้วบันทึกใหม่อีกครั้ง`);
   } finally {
     saveApiBtn.textContent = originalBtnText;
     saveApiBtn.disabled = false;
@@ -405,7 +407,7 @@ saveApiBtn.addEventListener('click', async () => {
   }
 });
 
-// ✅ FETCH MODELS FROM API
+// ✅ FETCH MODELS FROM API (WITH PROXY SUPPORT)
 async function fetchModelsFromAPI(cfg) {
   const provider = providerSelect.value;
   let url = '';
@@ -429,7 +431,10 @@ async function fetchModelsFromAPI(cfg) {
 
   if (!url) return null;
 
-  const res = await fetch(url, { method: 'GET', headers });
+  // Apply Proxy if enabled
+  const finalUrl = wrapUrl(url);
+
+  const res = await fetch(finalUrl, { method: 'GET', headers });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const data = await res.json();
   
@@ -461,7 +466,11 @@ function buildOpenAIHeaders(cfg){
 async function callOpenAICompatible(cfg,messages){
   const url=providerSelect.value==='custom'?cfg.customUrl:cfg.url;
   const body={model:cfg.model,messages,temperature:Number(temperatureInput.value)||.7,max_tokens:500};
-  const res=await fetch(url,{method:'POST',headers:buildOpenAIHeaders(cfg),body:JSON.stringify(body)});
+  
+  // Apply Proxy
+  const finalUrl = wrapUrl(url);
+  
+  const res=await fetch(finalUrl,{method:'POST',headers:buildOpenAIHeaders(cfg),body:JSON.stringify(body)});
   const data=await res.json().catch(()=>({}));
   if(!res.ok) throw new Error(data.error?.message||data.message||`HTTP ${res.status}`);
   const reply=data.choices?.[0]?.message?.content;
@@ -477,7 +486,10 @@ async function callGemini(cfg,messages){
   if(system) body.systemInstruction={parts:[{text:system.content}]};
   body.generationConfig={temperature:Number(temperatureInput.value)||.7,maxOutputTokens:500};
   
-  const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  // Apply Proxy
+  const finalUrl = wrapUrl(url);
+  
+  const res=await fetch(finalUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   const data=await res.json().catch(()=>({}));
   if(!res.ok) throw new Error(data.error?.message||`HTTP ${res.status}`);
   const reply=data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('').trim();
@@ -514,7 +526,7 @@ function friendlyError(err){
   const s=String(err?.message||err).toLowerCase();
   if(s.includes('quota')||s.includes('billing')||s.includes('credit')) return 'เครดิต/โควตา API ไม่เพียงพอ';
   if(s.includes('401')||s.includes('403')||s.includes('api key')||s.includes('invalid')) return 'API Key ไม่ถูกต้องหรือไม่มีสิทธิ์';
-  if(s.includes('cors')) return 'ผู้ให้บริการบล็อกการเรียกจาก browser (CORS) ต้องใช้ backend/proxy';
+  if(s.includes('cors')||s.includes('networkerror')||s.includes('failed to fetch')) return 'ถูกบล็อกโดย Browser (CORS) → ให้ลองติ๊กถูก "เปิดใช้ CORS Proxy" ในตั้งค่าแล้วบันทึกใหม่';
   if(s.includes('429')) return 'คำขอเกินโควตารายนาที (Rate Limit Error 429) กรุณารอสักครู่';
   return err?.message||'ไม่ทราบสาเหตุ';
 }
@@ -627,6 +639,7 @@ function updateInspector(){
   const model = modelSelect.value || 'Not Selected';
   const hasKey = !!apiKeyInput.value.trim();
   const endpoint = providerSelect.value === 'custom' ? customUrl.value : cfg.url;
+  const proxyStatus = useProxyCheck.checked ? 'ACTIVE (corsproxy.io)' : 'OFF (Direct)';
   
   let html = `
     <div class="inspect-row"><span class="inspect-label">PROVIDER COMPANY</span><span class="inspect-val highlight">${cfg.company}</span></div>
@@ -634,6 +647,7 @@ function updateInspector(){
     <div class="inspect-row"><span class="inspect-label">MODEL ID</span><span class="inspect-val">${model}</span></div>
     <div class="inspect-row"><span class="inspect-label">VERSION / TYPE</span><span class="inspect-val">${cfg.version}</span></div>
     <div class="inspect-row"><span class="inspect-label">ENDPOINT URL</span><span class="inspect-val" style="font-size:10px">${endpoint || 'Not Set'}</span></div>
+    <div class="inspect-row"><span class="inspect-label">CORS PROXY</span><span class="inspect-val" style="color:${useProxyCheck.checked?'#00ffaa':'#ff9944'}">${proxyStatus}</span></div>
     <div class="inspect-row"><span class="inspect-label">API KEY STATUS</span><span class="inspect-val" style="color:${hasKey?'#00ffaa':'#ff3366'}">${hasKey?'DETECTED':'MISSING'}</span></div>
     <div class="inspect-row"><span class="inspect-label">LAST LATENCY</span><span class="inspect-val">${currentLatency > 0 ? currentLatency + ' ms' : '--'}</span></div>
   `;
