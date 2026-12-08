@@ -2,363 +2,731 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>AI Search Pro</title>
-
-<!-- Prism.js CSS สำหรับ Highlight Syntax Code -->
-<link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
-<!-- Marked.js สำหรับแปลง Markdown เป็น HTML -->
-<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-<!-- Prism.js JS -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="description" content="JARVIS AI Assistant - Multi API + Energy Matter HUD + API Inspector"/>
+<meta name="theme-color" content="#001a33"/>
+<title>J.A.R.V.I.S - Multi API AI Assistant</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='40' fill='%2300d4ff'/></svg>">
 
 <style>
-  :root {
-    --bg: #090a0f;
-    --panel: #12151e;
-    --panel-2: #1a1f2c;
-    --border: #262d3d;
-    --border-focus: #4f70ff;
-    --text: #f0f3f9;
-    --muted: #8c96ab;
-    --accent: #4f70ff;
-    --accent-hover: #3b5bdb;
-    --accent-2: #10b981;
-    --danger: #ef4444;
-    --radius: 16px;
-    --shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
-  }
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI','SF Pro Display',-apple-system,sans-serif}
+html,body{min-height:100%;background:#000}
+body{
+  min-height:100vh;background:radial-gradient(ellipse at center,#0a1929 0%,#000 72%);
+  color:#00d4ff;display:flex;justify-content:center;align-items:center;
+  overflow-x:hidden;position:relative;padding:20px 0;
+}
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:linear-gradient(rgba(0,212,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,.055) 1px,transparent 1px);
+  background-size:40px 40px;animation:gridMove 20s linear infinite;pointer-events:none;z-index:0
+}
+body::after{
+  content:'';position:fixed;inset:0;
+  background:radial-gradient(circle at 50% 45%,rgba(0,212,255,.08),transparent 32%),linear-gradient(transparent 50%,rgba(0,212,255,.025) 50%);
+  background-size:auto,100% 4px;pointer-events:none;z-index:0
+}
+@keyframes gridMove{from{transform:translate(0,0)}to{transform:translate(40px,40px)}}
 
-  * { box-sizing: border-box; }
+/* ENERGY MATTER FIELD */
+#energyCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.energy-vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.5) 100%)}
+.energy-scan{position:fixed;left:0;right:0;height:1px;top:-5%;z-index:3;pointer-events:none;background:linear-gradient(90deg,transparent,#00d4ff,transparent);box-shadow:0 0 20px #00d4ff;opacity:.25;animation:scan 8s linear infinite}
+@keyframes scan{to{top:105%}}
 
-  body {
-    margin: 0;
-    min-height: 100vh;
-    background:
-      radial-gradient(1000px 600px at 10% -10%, #1e1b4b 0%, transparent 60%),
-      radial-gradient(800px 500px at 90% 10%, #064e3b 0%, transparent 50%),
-      var(--bg);
-    color: var(--text);
-    font-family: "Segoe UI", "Noto Sans Thai", system-ui, -apple-system, sans-serif;
-    padding: 32px 16px 80px;
-    line-height: 1.6;
-  }
+.top-bar{position:fixed;top:20px;right:20px;display:flex;gap:12px;align-items:center;z-index:100}
+.provider-badge{padding:6px 14px;border-radius:20px;font-size:11px;letter-spacing:2px;background:rgba(0,30,50,.85);border:1px solid rgba(0,212,255,.3);color:#00d4ff;transition:.3s;backdrop-filter:blur(10px)}
+.provider-badge.groq{color:#ff9944;border-color:#ff9944;box-shadow:0 0 15px rgba(255,153,68,.4)}
+.provider-badge.openai{color:#00ffaa;border-color:#00ffaa;box-shadow:0 0 15px rgba(0,255,170,.4)}
+.provider-badge.gemini{color:#8ab4ff;border-color:#8ab4ff;box-shadow:0 0 15px rgba(138,180,255,.4)}
+.provider-badge.openrouter{color:#d7a7ff;border-color:#d7a7ff;box-shadow:0 0 15px rgba(215,167,255,.4)}
+.provider-badge.custom{color:#ffe66d;border-color:#ffe66d;box-shadow:0 0 15px rgba(255,230,109,.4)}
+.icon-btn{background:rgba(0,30,50,.85);border:1px solid rgba(0,212,255,.4);color:#00d4ff;width:40px;height:40px;border-radius:50%;cursor:pointer;font-size:18px;transition:.3s;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(10px)}
+.icon-btn:hover{box-shadow:0 0 20px rgba(0,212,255,.6);transform:rotate(90deg)}
 
-  .wrap { max-width: 960px; margin: 0 auto; }
+.hud{position:relative;width:100%;max-width:800px;padding:40px 30px;display:flex;flex-direction:column;align-items:center;gap:22px;z-index:2}
+.system-readout{position:fixed;left:20px;top:20px;z-index:20;font:10px/1.7 'Courier New',monospace;letter-spacing:2px;color:rgba(0,212,255,.55);text-shadow:0 0 8px #00d4ff;pointer-events:none}
+.system-readout b{color:#00ffaa}
+.rings-wrapper{position:relative;width:340px;height:340px;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.ring{position:absolute;border-radius:50%;border:2px solid rgba(0,212,255,.4);box-shadow:0 0 30px rgba(0,212,255,.4),inset 0 0 30px rgba(0,212,255,.2);pointer-events:none}
+.ring-1{width:220px;height:220px;animation:spin 12s linear infinite;border-style:dashed}
+.ring-2{width:280px;height:280px;animation:spinReverse 20s linear infinite;border-color:rgba(0,212,255,.25)}
+.ring-3{width:340px;height:340px;border-top-color:transparent;border-bottom-color:transparent;animation:spin 8s linear infinite}
+.ring-4{width:310px;height:150px;border-color:rgba(0,255,170,.18);transform:rotate(35deg);animation:orbit 9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}} @keyframes spinReverse{to{transform:rotate(-360deg)}}
+@keyframes orbit{to{transform:rotate(395deg)}}
 
-  header { text-align: center; margin-bottom: 32px; }
-  header h1 {
-    margin: 0 0 8px;
-    font-size: 32px;
-    font-weight: 800;
-    background: linear-gradient(135deg, #818cf8 0%, #34d399 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    letter-spacing: -0.5px;
-  }
-  header p { margin: 0; color: var(--muted); font-size: 15px; }
+.core{position:relative;width:140px;height:140px;display:flex;align-items:center;justify-content:center;z-index:5}
+.core-inner{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle,#00d4ff 0%,#0066aa 40%,#001a33 80%);box-shadow:0 0 60px #00d4ff,inset 0 0 40px rgba(255,255,255,.4);transition:.3s}
+.core-inner::after{content:'';position:absolute;inset:13%;border-radius:50%;border:1px solid rgba(255,255,255,.55);box-shadow:inset 0 0 20px rgba(255,255,255,.4)}
+.core-pulse{position:absolute;width:100%;height:100%;border-radius:50%;border:3px solid #00d4ff;animation:pulse 2s ease-out infinite;pointer-events:none}
+@keyframes pulse{0%{transform:scale(1);opacity:1}100%{transform:scale(2);opacity:0}}
+.core.listening .core-inner{background:radial-gradient(circle,#ff3366 0%,#990022 60%,#330010 100%);box-shadow:0 0 80px #ff3366,inset 0 0 40px rgba(255,255,255,.5);animation:coreBeat .6s ease-in-out infinite alternate}
+.core.speaking .core-inner{background:radial-gradient(circle,#00ffaa 0%,#009966 60%,#003322 100%);box-shadow:0 0 80px #00ffaa,inset 0 0 40px rgba(255,255,255,.5);animation:coreBeat .3s ease-in-out infinite alternate}
+.core.processing .core-inner{background:radial-gradient(circle,#fff 0%,#00d4ff 25%,#0055aa 60%,#001a33 100%);box-shadow:0 0 100px #00d4ff,inset 0 0 50px #fff;animation:coreBeat .45s ease-in-out infinite alternate}
+.core.error .core-inner{background:radial-gradient(circle,#ff3366 0%,#660000 60%,#330000 100%);box-shadow:0 0 80px #ff3366}
+@keyframes coreBeat{from{transform:scale(1)}to{transform:scale(1.1)}}
 
-  .card {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 24px;
-    margin-bottom: 20px;
-    box-shadow: var(--shadow);
-    backdrop-filter: blur(10px);
-  }
-  
-  .card-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 16px;
-  }
+.waveform{display:flex;gap:6px;height:50px;align-items:center;opacity:.3;transition:.3s}
+.waveform.active{opacity:1}.waveform span{width:4px;height:10px;background:#00d4ff;border-radius:2px;box-shadow:0 0 10px #00d4ff}
+.waveform.active span{animation:wave .8s ease-in-out infinite}
+.waveform span:nth-child(2){animation-delay:.1s}.waveform span:nth-child(3){animation-delay:.2s}.waveform span:nth-child(4){animation-delay:.3s}.waveform span:nth-child(5){animation-delay:.4s}.waveform span:nth-child(6){animation-delay:.5s}.waveform span:nth-child(7){animation-delay:.4s}.waveform span:nth-child(8){animation-delay:.3s}.waveform span:nth-child(9){animation-delay:.2s}.waveform span:nth-child(10){animation-delay:.1s}
+@keyframes wave{0%,100%{height:10px}50%{height:45px}}
 
-  .card h2 {
-    margin: 0;
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--muted);
-    letter-spacing: 0.8px;
-    text-transform: uppercase;
-  }
+.status{font-size:14px;letter-spacing:4px;color:#00d4ff;text-shadow:0 0 10px #00d4ff;font-weight:600;text-align:center;min-height:20px}
+.transcript{width:100%;max-height:200px;overflow-y:auto;padding:15px;background:rgba(0,30,50,.5);border:1px solid rgba(0,212,255,.3);border-radius:8px;font-size:14px;line-height:1.6;backdrop-filter:blur(10px);min-height:60px}
+.transcript::-webkit-scrollbar{width:6px}.transcript::-webkit-scrollbar-thumb{background:#00d4ff;border-radius:3px}
+.msg{margin-bottom:8px;word-wrap:break-word}.msg.user{color:#7fdbff}.msg.ai{color:#00ffaa}.msg .label{font-weight:bold;margin-right:6px;opacity:.7}
+.typing{display:flex;gap:6px;padding:4px 16px;justify-content:flex-start;width:100%}.typing[hidden]{display:none}
+.typing span{width:8px;height:8px;border-radius:50%;background:#00ffaa;box-shadow:0 0 10px #00ffaa;animation:bounce 1.4s infinite}.typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-10px)}}
 
-  input {
-    width: 100%;
-    padding: 14px 18px;
-    background: var(--panel-2);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    color: var(--text);
-    font-size: 15px;
-    font-family: inherit;
-    outline: none;
-    transition: all 0.2s ease;
-  }
+.controls{display:flex;gap:12px;margin-top:5px;flex-wrap:wrap;justify-content:center}
+.btn{padding:14px 28px;background:linear-gradient(135deg,#005577,#00aadd);color:#fff;border:1px solid #00d4ff;border-radius:6px;font-size:13px;letter-spacing:3px;font-weight:600;cursor:pointer;box-shadow:0 0 20px rgba(0,212,255,.4);transition:.3s;display:flex;align-items:center;gap:10px;font-family:inherit}
+.btn:hover{box-shadow:0 0 30px rgba(0,212,255,.8);transform:translateY(-2px)}.btn:active{transform:translateY(0)}.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn.ghost{background:transparent;box-shadow:none}.btn.ghost:hover{background:rgba(0,212,255,.1)}
+.btn .dot{width:10px;height:10px;border-radius:50%;background:#ff3366;box-shadow:0 0 10px #ff3366;transition:.3s}.btn.active .dot{background:#00ffaa;box-shadow:0 0 15px #00ffaa;animation:blink 1s infinite}@keyframes blink{50%{opacity:.3}}
 
-  input:focus {
-    border-color: var(--border-focus);
-    box-shadow: 0 0 0 3px rgba(79, 112, 255, 0.2);
-  }
+.text-input-row{display:flex;gap:10px;width:100%}.text-input-row input{flex:1;padding:12px 18px;background:rgba(0,30,50,.7);border:1px solid rgba(0,212,255,.4);border-radius:8px;color:#00d4ff;font-size:14px;outline:none;font-family:inherit;transition:.3s}
+.text-input-row input:focus{border-color:#00d4ff;box-shadow:0 0 15px rgba(0,212,255,.5)}.text-input-row input::placeholder{color:rgba(0,212,255,.4)}.text-input-row .btn{padding:12px 20px;letter-spacing:0}
 
-  button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 12px 20px;
-    border: none;
-    border-radius: 10px;
-    background: var(--accent);
-    color: #fff;
-    font-size: 14px;
-    font-weight: 600;
-    font-family: inherit;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    white-space: nowrap;
-  }
+/* MULTI API SETTINGS */
+.settings{width:100%;padding:15px;display:grid;grid-template-columns:1fr 1fr;gap:10px;background:rgba(0,15,28,.82);border:1px solid rgba(0,212,255,.28);border-radius:12px;backdrop-filter:blur(15px);box-shadow:0 0 30px rgba(0,212,255,.08)}
+.settings[hidden]{display:none}.setting-full{grid-column:1/-1}.setting-label{display:block;font-size:10px;letter-spacing:2px;color:#70eaff;margin:2px 0 6px}
+.settings input,.settings select{width:100%;padding:10px 14px;background:rgba(0,30,50,.8);border:1px solid rgba(0,212,255,.4);border-radius:6px;color:#00d4ff;font-size:13px;outline:none;font-family:inherit}
+.settings input:focus,.settings select:focus{border-color:#00d4ff;box-shadow:0 0 15px rgba(0,212,255,.5)}
+.settings select option{background:#001a33;color:#00d4ff}.setting-actions{display:flex;gap:8px;grid-column:1/-1}.setting-actions .btn{padding:9px 15px;font-size:10px;letter-spacing:1px}
+.api-note{font-size:10px;line-height:1.5;color:rgba(170,235,255,.6);grid-column:1/-1}.api-note b{color:#00ffaa}
 
-  button:hover { background: var(--accent-hover); transform: translateY(-1px); }
-  button:active { transform: translateY(0); }
-  button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
-  
-  button.ghost {
-    background: var(--panel-2);
-    border: 1px solid var(--border);
-    color: var(--text);
-  }
-  button.ghost:hover { border-color: var(--muted); background: var(--border); }
+/* INSPECTOR MODAL */
+.inspector-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;display:flex;justify-content:center;align-items:center;backdrop-filter:blur(5px);opacity:0;pointer-events:none;transition:.3s}
+.inspector-overlay.show{opacity:1;pointer-events:auto}
+.inspector-box{width:90%;max-width:500px;background:rgba(0,20,40,.95);border:1px solid #00d4ff;border-radius:12px;padding:25px;box-shadow:0 0 40px rgba(0,212,255,.2);transform:translateY(20px);transition:.3s}
+.inspector-overlay.show .inspector-box{transform:translateY(0)}
+.inspector-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;border-bottom:1px solid rgba(0,212,255,.3);padding-bottom:10px}
+.inspector-title{font-size:18px;letter-spacing:2px;color:#00d4ff;font-weight:bold}
+.inspector-close{background:none;border:none;color:#00d4ff;font-size:24px;cursor:pointer}
+.inspect-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px dashed rgba(0,212,255,.2)}
+.inspect-label{color:#70eaff;font-size:12px;letter-spacing:1px}
+.inspect-val{color:#fff;font-family:'Courier New',monospace;font-size:13px;text-align:right;max-width:60%;word-break:break-all}
+.inspect-val.highlight{color:#00ffaa;text-shadow:0 0 5px rgba(0,255,170,.5)}
 
-  button.danger { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); }
-  button.danger:hover { background: var(--danger); color: #fff; }
+/* HUD DATA */
+.hud-data{position:fixed;right:20px;bottom:20px;z-index:20;text-align:right;font:9px/1.7 'Courier New',monospace;letter-spacing:1px;color:rgba(0,212,255,.45);pointer-events:none}
+.hud-data b{color:rgba(0,255,170,.8)}
 
-  .search-bar { display: flex; gap: 10px; position: relative; }
-
-  #status { font-size: 13px; color: var(--muted); min-height: 20px; margin-top: 12px; display: flex; align-items: center; gap: 8px; }
-  #status.err { color: var(--danger); }
-  #status.ok { color: var(--accent-2); }
-
-  /* Output Rendering & Markdown Styling */
-  .result-container {
-    background: var(--panel-2);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 20px;
-    min-height: 120px;
-    position: relative;
-    overflow-x: auto;
-  }
-
-  .result-body { color: var(--text); font-size: 15px; line-height: 1.7; }
-  .result-body:empty::before { content: "ผลลัพธ์การค้นหาจะแสดงที่นี่..."; color: var(--muted); }
-  .result-body h1, .result-body h2, .result-body h3 { color: #fff; margin-top: 1.2em; margin-bottom: 0.6em; }
-  .result-body p { margin-bottom: 1em; }
-  .result-body ul, .result-body ol { padding-left: 20px; margin-bottom: 1em; }
-  .result-body code:not(pre code) {
-    background: rgba(255,255,255,0.1);
-    padding: 2px 6px;
-    border-radius: 4px;
-    font-size: 0.9em;
-    color: var(--accent-2);
-  }
-  .result-body pre {
-    border-radius: 8px;
-    margin: 1em 0;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-  }
-
-  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
-  .chip {
-    padding: 8px 14px;
-    background: var(--panel-2);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    font-size: 13px;
-    color: var(--muted);
-    cursor: pointer;
-    transition: all 0.2s;
-  }
-  .chip:hover { border-color: var(--accent); color: var(--text); transform: translateY(-1px); }
-
-  /* Animation */
-  .dot {
-    display: inline-block; width: 8px; height: 8px; border-radius: 50%;
-    background: var(--accent-2);
-    animation: pulse 1s infinite alternate;
-  }
-  @keyframes pulse { 0% { opacity: 0.2; transform: scale(0.8); } 100% { opacity: 1; transform: scale(1.2); } }
+@media(max-width:600px){
+ .hud{padding:20px 15px;gap:15px}.rings-wrapper{width:240px;height:240px}.ring-1{width:160px;height:160px}.ring-2{width:200px;height:200px}.ring-3{width:240px;height:240px}.ring-4{width:220px;height:100px}.core{width:100px;height:100px}
+ .btn{padding:12px 18px;font-size:11px;letter-spacing:2px}.transcript{max-height:150px;font-size:13px}.top-bar{top:10px;right:10px}.provider-badge{font-size:10px;padding:5px 10px}.icon-btn{width:36px;height:36px;font-size:16px}
+ .system-readout{top:10px;left:10px;font-size:8px}.hud-data{right:10px;bottom:10px;font-size:7px}.settings{grid-template-columns:1fr}.setting-full,.setting-actions,.api-note{grid-column:auto}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
 
-  <header>
-    <h1>AI Search Pro</h1>
-    <p>ระบบค้นหาข้อมูลและสรุปอัจฉริยะด้วย AI</p>
-  </header>
+<canvas id="energyCanvas"></canvas>
+<div class="energy-vignette"></div>
+<div class="energy-scan"></div>
 
-  <!-- ===== ช่องค้นหา ===== -->
-  <section class="card">
-    <h2>ค้นหาและสอบถาม</h2>
-    <div class="search-bar" style="margin-top:8px;">
-      <input id="query" placeholder="พิมพ์สิ่งที่อยากค้นหา เช่น สรุปจุดเด่นของระบบ EV Charger" />
-      <button id="searchBtn">ค้นหา</button>
-      <button id="stopBtn" class="danger" style="display:none;">หยุด</button>
-    </div>
-    <div class="chips">
-      <span class="chip">อธิบาย JavaScript Async/Await แบบเข้าใจง่าย</span>
-      <span class="chip">เปรียบเทียบ SQL vs NoSQL เมื่อไหร่ควรรใช้อะไร</span>
-      <span class="chip">สรุปเทรนด์ AI และการตลาดดิจิทัลปี 2026</span>
-    </div>
-    <div id="status"></div>
-  </section>
+<div class="system-readout">
+  J.A.R.V.I.S // <b id="systemState">ONLINE</b><br>
+  NEURAL FIELD // ACTIVE<br>
+  MATTER CORE // <b id="matterState">STABLE</b>
+</div>
 
-  <!-- ===== ผลลัพธ์ ===== -->
-  <section class="card">
-    <div class="card-header">
-      <h2>คำตอบจาก AI</h2>
-      <button id="copyBtn" class="ghost" style="padding:6px 12px; font-size:12px;">📋 คัดลอก</button>
-    </div>
-    <div class="result-container">
-      <div id="result" class="result-body"></div>
-    </div>
-  </section>
+<div class="top-bar">
+  <div class="provider-badge" id="providerBadge">—</div>
+  <!-- NEW BUTTON: API INSPECTOR -->
+  <button id="inspectBtn" class="icon-btn" aria-label="ตรวจสอบ API" title="ตรวจสอบ API">🔍</button>
+  <button id="toggleSettings" class="icon-btn" aria-label="ตั้งค่า" title="ตั้งค่า">⚙️</button>
+</div>
 
+<!-- INSPECTOR MODAL -->
+<div class="inspector-overlay" id="inspectorOverlay">
+  <div class="inspector-box">
+    <div class="inspector-header">
+      <span class="inspector-title">API DIAGNOSTIC</span>
+      <button class="inspector-close" id="closeInspector">×</button>
+    </div>
+    <div id="inspectorContent">
+      <!-- Data will be injected here by JS -->
+      <div style="text-align:center;color:#70eaff;padding:20px;">Analyzing...</div>
+    </div>
+  </div>
+</div>
+
+<div class="hud">
+  <div class="rings-wrapper">
+    <div class="ring ring-1"></div>
+    <div class="ring ring-2"></div>
+    <div class="ring ring-3"></div>
+    <div class="ring ring-4"></div>
+    <div class="core" id="core">
+      <div class="core-inner"></div>
+      <div class="core-pulse"></div>
+    </div>
+  </div>
+
+  <div class="waveform" id="waveform">
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+  </div>
+
+  <div class="status" id="status" aria-live="polite">SYSTEM READY</div>
+  <div class="transcript" id="transcript" role="log" aria-live="polite" aria-label="บทสนทนา"></div>
+
+  <div class="typing" id="typing" hidden aria-hidden="true">
+    <span></span><span></span><span></span>
+  </div>
+
+  <div class="controls">
+    <button id="listenBtn" class="btn" aria-label="เริ่มฟังเสียง">
+      <span class="dot"></span> ACTIVATE
+    </button>
+    <button id="stopBtn" class="btn ghost" aria-label="หยุดพูด" hidden>⏹ STOP</button>
+    <button id="clearBtn" class="btn ghost" aria-label="ล้างบทสนทนา">CLEAR</button>
+  </div>
+
+  <div class="text-input-row">
+    <input type="text" id="textInput" placeholder="พิมพ์คำถาม..." aria-label="พิมพ์คำถาม" />
+    <button id="sendBtn" class="btn" aria-label="ส่ง">➤</button>
+  </div>
+
+  <div class="settings" id="settingsPanel" hidden>
+    <div>
+      <label class="setting-label" for="providerSelect">API PROVIDER</label>
+      <select id="providerSelect">
+        <option value="gemini">Google Gemini (Free)</option>
+        <option value="openai">OpenAI</option>
+        <option value="groq">Groq</option>
+        <option value="openrouter">OpenRouter</option>
+        <option value="custom">Custom / OpenAI Compatible</option>
+      </select>
+    </div>
+    <div>
+      <label class="setting-label" for="modelSelect">MODEL</label>
+      <select id="modelSelect"></select>
+    </div>
+    <div class="setting-full">
+      <label class="setting-label" for="apiKey">API KEY</label>
+      <input type="password" id="apiKey" placeholder="ใส่ API Key ของค่ายที่เลือก..." autocomplete="off" spellcheck="false" />
+    </div>
+    <div class="setting-full" id="customUrlWrap" hidden>
+      <label class="setting-label" for="customUrl">CUSTOM ENDPOINT</label>
+      <input type="text" id="customUrl" placeholder="https://your-server.example/v1/chat/completions" />
+    </div>
+    <div>
+      <label class="setting-label" for="langSelect">VOICE LANGUAGE</label>
+      <select id="langSelect">
+        <option value="th-TH">🇹🇭 ไทย</option>
+        <option value="en-US">🇺🇸 English</option>
+      </select>
+    </div>
+    <div>
+      <label class="setting-label" for="temperature">TEMPERATURE</label>
+      <input type="number" id="temperature" min="0" max="2" step=".1" value=".7" />
+    </div>
+    <div class="setting-actions">
+      <button id="saveApiBtn" class="btn">SAVE CONFIG</button>
+      <button id="testApiBtn" class="btn ghost">TEST API</button>
+    </div>
+    <div class="api-note">
+      <b>หมายเหตุ:</b> API Key ถูกเก็บไว้ใน browser ของเครื่องนี้เท่านั้นตามโค้ดนี้
+      การเรียก API จาก HTML โดยตรงอาจถูกจำกัดด้วย CORS ของผู้ให้บริการบางราย
+      หากใช้จริงในงาน production ควรย้าย API Key ไป backend/proxy
+    </div>
+  </div>
+</div>
+
+<div class="hud-data">
+  FIELD <b id="fieldPct">100%</b><br>
+  PARTICLES <b id="particleCount">0</b><br>
+  ENERGY <b id="energyPct">74%</b><br>
+  API <b id="latency">-- ms</b>
 </div>
 
 <script>
-/* ---------- 1) CONFIGURATION ---------- */
-// 🔑 วาง Gemini API Key ฟรีของคุณชินอิจิลงในอัญประกาศตรงนี้ได้เลยค่ะ
-const GEMINI_API_KEY = "YOUR_GEMINI_API_KEY_HERE";
-const MODEL_NAME = "gemini-2.5-flash"; // ใช้โมเดลล่าสุด ประมวลผลไวและตอบแม่นยำ
+/* ============================================================
+   JARVIS MULTI-API + ENERGY MATTER + API INSPECTOR
+   ============================================================ */
 
-/* ---------- 2) DOM Elements & State ---------- */
-const $ = (id) => document.getElementById(id);
-const queryEl = $("query"), searchBtn = $("searchBtn"), stopBtn = $("stopBtn"), copyBtn = $("copyBtn");
-const resultEl = $("result"), statusEl = $("status");
+const core=document.getElementById('core');
+const statusEl=document.getElementById('status');
+const transcript=document.getElementById('transcript');
+const listenBtn=document.getElementById('listenBtn');
+const clearBtn=document.getElementById('clearBtn');
+const stopBtn=document.getElementById('stopBtn');
+const waveform=document.getElementById('waveform');
+const typing=document.getElementById('typing');
+const apiKeyInput=document.getElementById('apiKey');
+const langSelect=document.getElementById('langSelect');
+const textInput=document.getElementById('textInput');
+const sendBtn=document.getElementById('sendBtn');
+const toggleSettings=document.getElementById('toggleSettings');
+const settingsPanel=document.getElementById('settingsPanel');
+const providerBadge=document.getElementById('providerBadge');
+const providerSelect=document.getElementById('providerSelect');
+const modelSelect=document.getElementById('modelSelect');
+const customUrl=document.getElementById('customUrl');
+const customUrlWrap=document.getElementById('customUrlWrap');
+const temperatureInput=document.getElementById('temperature');
+const saveApiBtn=document.getElementById('saveApiBtn');
+const testApiBtn=document.getElementById('testApiBtn');
+const systemState=document.getElementById('systemState');
+const matterState=document.getElementById('matterState');
+const fieldPct=document.getElementById('fieldPct');
+const particleCount=document.getElementById('particleCount');
+const energyPct=document.getElementById('energyPct');
+const latencyEl=document.getElementById('latency');
 
-let controller = null;
-let rawMarkdownBuffer = "";
+// Inspector Elements
+const inspectBtn = document.getElementById('inspectBtn');
+const inspectorOverlay = document.getElementById('inspectorOverlay');
+const closeInspector = document.getElementById('closeInspector');
+const inspectorContent = document.getElementById('inspectorContent');
 
-window.addEventListener("load", () => {
-  marked.setOptions({ breaks: true, gfm: true });
-});
+let isListening=false, recognition=null, processing=false, currentLatency=0;
 
-/* ---------- 3) Event Listeners ---------- */
-document.querySelectorAll(".chip").forEach(c => {
-  c.addEventListener("click", () => { queryEl.value = c.textContent; runSearch(); });
-});
+let conversationHistory=[{
+  role:'system',
+  content:'คุณคือ JARVIS ผู้ช่วย AI อัจฉริยะ สไตล์ Iron Man ตอบสุภาพ กระชับ ตรงประเด็น เรียกผู้ใช้ว่า "ท่าน" ตอบเป็นภาษาเดียวกับที่ผู้ใช้ถาม'
+}];
 
-searchBtn.addEventListener("click", runSearch);
-queryEl.addEventListener("keydown", e => { if (e.key === "Enter") runSearch(); });
-stopBtn.addEventListener("click", () => controller && controller.abort());
-
-copyBtn.addEventListener("click", () => {
-  if (!rawMarkdownBuffer) return;
-  navigator.clipboard.writeText(rawMarkdownBuffer).then(() => {
-    const originalText = copyBtn.textContent;
-    copyBtn.textContent = "✓ คัดลอกแล้ว!";
-    setTimeout(() => copyBtn.textContent = originalText, 2000);
-  });
-});
-
-/* ---------- 4) Core Search Engine (Direct SSE Stream to Gemini) ---------- */
-async function runSearch() {
-  const q = queryEl.value.trim();
-  
-  if (!GEMINI_API_KEY || GEMINI_API_KEY === "YOUR_GEMINI_API_KEY_HERE") {
-    return setStatus("ยังไม่ได้กรอก API Key ในไฟล์ index.html ค่ะ", "err");
+/* ============================================================
+   MULTI API CONFIG
+   ============================================================ */
+const PROVIDERS={
+  gemini:{
+    name:'Google (Gemini)',
+    company:'Google LLC',
+    className:'gemini',
+    url:'https://generativelanguage.googleapis.com/v1beta/models/',
+    models:['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-3-flash','gemini-3.1-flash-lite'],
+    type:'gemini',
+    version:'v1beta'
+  },
+  openai:{
+    name:'OpenAI GPT',
+    company:'OpenAI, Inc.',
+    className:'openai',
+    url:'https://api.openai.com/v1/chat/completions',
+    models:['gpt-4o-mini','gpt-4o','gpt-4.1-mini','gpt-4.1'],
+    type:'openai',
+    version:'v1'
+  },
+  groq:{
+    name:'Groq Cloud',
+    company:'Groq, Inc.',
+    className:'groq',
+    url:'https://api.groq.com/openai/v1/chat/completions',
+    models:['llama-3.3-70b-versatile','llama-3.1-8b-instant','openai/gpt-oss-120b','openai/gpt-oss-20b'],
+    type:'openai',
+    version:'v1 (Compat)'
+  },
+  openrouter:{
+    name:'OpenRouter',
+    company:'OpenRouter AI',
+    className:'openrouter',
+    url:'https://openrouter.ai/api/v1/chat/completions',
+    models:['openai/gpt-4o-mini','google/gemini-2.5-flash','meta-llama/llama-3.3-70b-instruct','qwen/qwen3-32b'],
+    type:'openai',
+    version:'v1 (Aggregator)'
+  },
+  custom:{
+    name:'Custom Endpoint',
+    company:'Unknown / Self-Hosted',
+    className:'custom',
+    url:'',
+    models:['custom-model'],
+    type:'openai',
+    version:'Custom'
   }
-  if (!q) return setStatus("กรุณากรอกคำถามหรือคำค้นหาก่อนค่ะ", "err");
+};
 
-  rawMarkdownBuffer = "";
-  resultEl.innerHTML = "";
-  setLoading(true);
-  setStatus('<span class="dot"></span>กำลังค้นหาและประมวลผลข้อมูล...', "");
+function storageKey(provider){return 'jarvis_'+provider+'_api_key'}
+function loadProviderConfig(){
+  const p=localStorage.getItem('jarvis_provider')||'gemini';
+  providerSelect.value=PROVIDERS[p]?p:'gemini';
+  langSelect.value=localStorage.getItem('jarvis_lang')||'th-TH';
+  customUrl.value=localStorage.getItem('jarvis_custom_url')||'';
+  temperatureInput.value=localStorage.getItem('jarvis_temperature')||'.7';
+  refreshProviderUI(false);
+}
+function refreshProviderUI(loadKey=true){
+  const cfg=PROVIDERS[providerSelect.value];
+  modelSelect.innerHTML='';
+  cfg.models.forEach(m=>{
+    const o=document.createElement('option');o.value=m;o.textContent=m;modelSelect.appendChild(o);
+  });
+  const savedModel=localStorage.getItem('jarvis_'+providerSelect.value+'_model');
+  if(savedModel && cfg.models.includes(savedModel)) modelSelect.value=savedModel;
+  if(loadKey) apiKeyInput.value=localStorage.getItem(storageKey(providerSelect.value))||'';
+  customUrlWrap.hidden=providerSelect.value!=='custom';
+  providerBadge.textContent='● '+cfg.name;
+  providerBadge.className='provider-badge '+cfg.className;
+}
+providerSelect.addEventListener('change',()=>refreshProviderUI(true));
+modelSelect.addEventListener('change',()=>localStorage.setItem('jarvis_'+providerSelect.value+'_model',modelSelect.value));
+saveApiBtn.addEventListener('click',()=>{
+  localStorage.setItem(storageKey(providerSelect.value),apiKeyInput.value.trim());
+  localStorage.setItem('jarvis_provider',providerSelect.value);
+  localStorage.setItem('jarvis_lang',langSelect.value);
+  localStorage.setItem('jarvis_custom_url',customUrl.value.trim());
+  localStorage.setItem('jarvis_temperature',temperatureInput.value);
+  localStorage.setItem('jarvis_'+providerSelect.value+'_model',modelSelect.value);
+  setStatus('✓ CONFIG SAVED');
+  setTimeout(()=>setStatus('SYSTEM READY'),1200);
+});
+toggleSettings.addEventListener('click',()=>settingsPanel.hidden=!settingsPanel.hidden);
 
-  controller = new AbortController();
+function getApiConfig(){
+  const key=apiKeyInput.value.trim();
+  if(!key) throw new Error('กรุณาใส่ API Key ก่อนครับ');
+  const cfg=PROVIDERS[providerSelect.value];
+  if(!cfg) throw new Error('ไม่พบ Provider');
+  if(providerSelect.value==='custom' && !customUrl.value.trim()) throw new Error('กรุณาใส่ Custom Endpoint');
+  return {...cfg,key,model:modelSelect.value,customUrl:customUrl.value.trim()};
+}
 
-  const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:streamGenerateContent?alt=sse&key=${GEMINI_API_KEY}`;
-  const systemPrompt = "คุณคือผู้เชี่ยวชาญด้านการวิเคราะห์และค้นหาข้อมูล ตอบคำถามเป็นภาษาไทยอย่างถูกต้อง ชัดเจน ละเอียด และจัดรูปแบบด้วย Markdown ที่สวยงาม อ่านง่าย";
+function buildOpenAIHeaders(cfg){
+  const h={'Content-Type':'application/json','Authorization':'Bearer '+cfg.key};
+  if(providerSelect.value==='openrouter'){
+    h['HTTP-Referer']=location.href;
+    h['X-Title']='JARVIS Multi API';
+  }
+  return h;
+}
 
-  try {
-    const res = await fetch(geminiUrl, {
-      method: "POST",
-      signal: controller.signal,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: systemPrompt }] },
-        contents: [{ role: "user", parts: [{ text: q }] }],
-        generationConfig: { temperature: 0.3 }
-      })
-    });
+async function callOpenAICompatible(cfg,messages){
+  const url=providerSelect.value==='custom'?cfg.customUrl:cfg.url;
+  const body={
+    model:cfg.model,
+    messages,
+    temperature:Number(temperatureInput.value)||.7,
+    max_tokens:500
+  };
+  const res=await fetch(url,{method:'POST',headers:buildOpenAIHeaders(cfg),body:JSON.stringify(body)});
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok) throw new Error(data.error?.message||data.message||`HTTP ${res.status}`);
+  const reply=data.choices?.[0]?.message?.content;
+  if(!reply) throw new Error('API ไม่ส่งข้อความตอบกลับ');
+  return String(reply).trim();
+}
 
-    if (!res.ok) {
-      const errText = await res.text();
-      throw new Error(`HTTP ${res.status} — ${errText.slice(0, 200)}`);
+/* ============================================================
+   GEMINI API FUNCTION (Free Tier / v1beta)
+   ============================================================ */
+async function callGemini(cfg,messages){
+  const url=PROVIDERS.gemini.url+encodeURIComponent(cfg.model)+':generateContent?key='+encodeURIComponent(cfg.key);
+  
+  // แปลงข้อความบทสนทนาให้ตรงโครงสร้าง Gemini
+  const contents=messages.filter(m=>m.role!=='system').map(m=>({
+    role:m.role==='assistant'?'model':'user',
+    parts:[{text:m.content}]
+  }));
+  
+  const system=messages.find(m=>m.role==='system');
+  const body={contents};
+  
+  if(system) body.systemInstruction={parts:[{text:system.content}]};
+  body.generationConfig={
+    temperature:Number(temperatureInput.value)||.7,
+    maxOutputTokens:500
+  };
+  
+  const res=await fetch(url,{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(body)
+  });
+  
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok) throw new Error(data.error?.message||`HTTP ${res.status}`);
+  
+  const reply=data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('').trim();
+  if(!reply) throw new Error('Gemini ไม่ส่งข้อความตอบกลับ');
+  return reply;
+}
+
+async function callProvider(cfg,messages){
+  return cfg.type==='gemini'?callGemini(cfg,messages):callOpenAICompatible(cfg,messages);
+}
+
+async function testConnection(){
+  let cfg;
+  try{cfg=getApiConfig()}catch(e){addMessage('ai','⚠ '+e.message);settingsPanel.hidden=false;return}
+  setStatus('⚙ TESTING API...');
+  testApiBtn.disabled=true;
+  const t=performance.now();
+  try{
+    const reply=await callProvider(cfg,[...conversationHistory,{role:'user',content:'ตอบคำว่า TEST สำเร็จ สั้น ๆ'}]);
+    currentLatency=Math.round(performance.now()-t);
+    latencyEl.textContent=currentLatency+' ms';
+    addMessage('ai','✓ API ONLINE: '+reply);
+    setStatus('API ONLINE');
+  }catch(e){
+    addMessage('ai','❌ API TEST: '+friendlyError(e));
+    setStatus('API ERROR');
+  }finally{
+    testApiBtn.disabled=false;
+  }
+}
+testApiBtn.addEventListener('click',testConnection);
+
+function friendlyError(err){
+  const s=String(err?.message||err).toLowerCase();
+  if(s.includes('quota')||s.includes('billing')||s.includes('credit')) return 'เครดิต/โควตา API ไม่เพียงพอ';
+  if(s.includes('401')||s.includes('403')||s.includes('api key')||s.includes('invalid')) return 'API Key ไม่ถูกต้องหรือไม่มีสิทธิ์';
+  if(s.includes('cors')) return 'ผู้ให้บริการบล็อกการเรียกจาก browser (CORS) ต้องใช้ backend/proxy';
+  if(s.includes('429')) return 'คำขอเกินโควตารายนาที (Rate Limit Error 429) กรุณารอสักครู่';
+  return err?.message||'ไม่ทราบสาเหตุ';
+}
+
+/* ============================================================
+   SPEECH RECOGNITION
+   ============================================================ */
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SpeechRecognition){
+  setStatus('⚠ เบราว์เซอร์ไม่รองรับ กรุณาใช้ Chrome/Edge');listenBtn.disabled=true;
+}else{
+  recognition=new SpeechRecognition();
+  recognition.continuous=false;recognition.interimResults=true;recognition.lang=langSelect.value;
+  recognition.onstart=()=>{
+    isListening=true;core.classList.add('listening');core.classList.remove('speaking','error','processing');
+    waveform.classList.add('active');listenBtn.classList.add('active');systemState.textContent='LISTENING';matterState.textContent='RESPONDING';setStatus('🎤 กำลังฟัง...');
+  };
+  recognition.onresult=e=>{
+    const t=Array.from(e.results).map(r=>r[0].transcript).join('');
+    setStatus(`🎤 "${t}"`);
+    if(e.results[e.results.length-1].isFinal) handleUserInput(t);
+  };
+  recognition.onerror=e=>{
+    let msg=`⚠ ${e.error}`;if(e.error==='not-allowed')msg='⚠ กรุณาอนุญาตไมโครโฟน';if(e.error==='no-speech')msg='⚠ ไม่ได้ยินเสียง';
+    setStatus(msg);stopListening();
+  };
+  recognition.onend=()=>stopListening();
+}
+function startListening(){
+  if(!recognition)return;
+  recognition.lang=langSelect.value;
+  try{recognition.start()}catch(e){console.warn('Recognition already started')}
+}
+function stopListening(){
+  isListening=false;core.classList.remove('listening');waveform.classList.remove('active');listenBtn.classList.remove('active');
+  if(statusEl.textContent.startsWith('🎤'))setStatus('SYSTEM READY');
+  if(!processing)systemState.textContent='ONLINE';
+}
+function setStatus(t){statusEl.textContent=t}
+
+function addMessage(role,text){
+  const div=document.createElement('div');div.className='msg '+role;
+  div.innerHTML=`<span class="label">${role==='user'?'YOU:':'JARVIS:'}</span>${escapeHtml(text)}`;
+  transcript.appendChild(div);transcript.scrollTop=transcript.scrollHeight;
+}
+function escapeHtml(str){return String(str).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+async function handleUserInput(text){
+  if(!text||!text.trim()||processing)return;
+  addMessage('user',text);
+  let cfg;
+  try{cfg=getApiConfig()}catch(e){speak('กรุณาใส่ API Key ก่อนครับ');addMessage('ai','⚠ '+e.message);settingsPanel.hidden=false;return}
+  processing=true;core.classList.add('processing');core.classList.remove('error');typing.hidden=false;stopBtn.hidden=true;
+  systemState.textContent='PROCESSING';matterState.textContent='FLOWING';setStatus('⚙ กำลังประมวลผล...');
+  conversationHistory.push({role:'user',content:text});
+  const t=performance.now();let reply=null,lastError=null;
+  try{
+    reply=await callProvider(cfg,conversationHistory);
+  }catch(e){
+    lastError=e;
+  }
+  currentLatency=Math.round(performance.now()-t);latencyEl.textContent=currentLatency+' ms';
+  typing.hidden=true;processing=false;core.classList.remove('processing');
+  if(reply){
+    conversationHistory.push({role:'assistant',content:reply});addMessage('ai',reply);speak(reply);
+  }else{
+    const msg=friendlyError(lastError);
+    addMessage('ai','❌ '+msg);setStatus('SYSTEM ERROR');systemState.textContent='ERROR';matterState.textContent='UNSTABLE';core.classList.add('error');
+    setTimeout(()=>{core.classList.remove('error');systemState.textContent='ONLINE';matterState.textContent='STABLE';setStatus('SYSTEM READY')},2500);
+  }
+}
+
+function speak(text){
+  if(!('speechSynthesis'in window))return;
+  speechSynthesis.cancel();
+  const clean=String(text).replace(/[*_`#>]/g,'').replace(/[\u{1F300}-\u{1FAFF}]/gu,'');
+  const utter=new SpeechSynthesisUtterance(clean);utter.lang=langSelect.value;utter.rate=1.05;utter.pitch=.95;utter.volume=1;
+  const voices=speechSynthesis.getVoices(),prefix=langSelect.value.split('-')[0];
+  const preferred=voices.find(v=>v.lang.startsWith(prefix)&&/male|google|premium/i.test(v.name))||voices.find(v=>v.lang.startsWith(prefix));
+  if(preferred)utter.voice=preferred;
+  utter.onstart=()=>{core.classList.add('speaking');core.classList.remove('listening','processing');waveform.classList.add('active');systemState.textContent='SPEAKING';matterState.textContent='REACTIVE';setStatus('🔊 กำลังตอบ...');stopBtn.hidden=false};
+  utter.onend=()=>{core.classList.remove('speaking');waveform.classList.remove('active');systemState.textContent='ONLINE';matterState.textContent='STABLE';setStatus('SYSTEM READY');stopBtn.hidden=true};
+  utter.onerror=()=>{core.classList.remove('speaking');waveform.classList.remove('active');stopBtn.hidden=true};
+  speechSynthesis.speak(utter);
+}
+if('speechSynthesis'in window)speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
+
+listenBtn.addEventListener('click',()=>{
+  if(!recognition){alert('เบราว์เซอร์ไม่รองรับ Web Speech API\nกรุณาใช้ Chrome หรือ Edge');return}
+  isListening?recognition.stop():startListening();
+});
+stopBtn.addEventListener('click',()=>{speechSynthesis.cancel();stopBtn.hidden=true;core.classList.remove('speaking');waveform.classList.remove('active');systemState.textContent='ONLINE';matterState.textContent='STABLE';setStatus('SYSTEM READY')});
+clearBtn.addEventListener('click',()=>{transcript.innerHTML='';conversationHistory=conversationHistory.slice(0,1);setStatus('SYSTEM READY')});
+sendBtn.addEventListener('click',()=>{const t=textInput.value.trim();if(t){handleUserInput(t);textInput.value=''}});
+textInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendBtn.click()}});
+langSelect.addEventListener('change',()=>{localStorage.setItem('jarvis_lang',langSelect.value);if(recognition)recognition.lang=langSelect.value});
+
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+  if(e.code==='Space'){e.preventDefault();listenBtn.click()}
+  if(e.key==='Escape'){speechSynthesis.cancel();stopBtn.hidden=true;core.classList.remove('speaking');waveform.classList.remove('active');setStatus('SYSTEM READY');inspectorOverlay.classList.remove('show')}
+  if(e.key==='c'||e.key==='C')clearBtn.click();
+});
+
+/* ============================================================
+   API INSPECTOR LOGIC
+   ============================================================ */
+function updateInspector(){
+  const cfg = PROVIDERS[providerSelect.value];
+  const model = modelSelect.value;
+  const hasKey = !!apiKeyInput.value.trim();
+  const endpoint = providerSelect.value === 'custom' ? customUrl.value : cfg.url;
+  
+  let html = `
+    <div class="inspect-row"><span class="inspect-label">PROVIDER COMPANY</span><span class="inspect-val highlight">${cfg.company}</span></div>
+    <div class="inspect-row"><span class="inspect-label">SERVICE NAME</span><span class="inspect-val">${cfg.name}</span></div>
+    <div class="inspect-row"><span class="inspect-label">MODEL ID</span><span class="inspect-val">${model}</span></div>
+    <div class="inspect-row"><span class="inspect-label">VERSION / TYPE</span><span class="inspect-val">${cfg.version}</span></div>
+    <div class="inspect-row"><span class="inspect-label">ENDPOINT URL</span><span class="inspect-val" style="font-size:10px">${endpoint || 'Not Set'}</span></div>
+    <div class="inspect-row"><span class="inspect-label">API KEY STATUS</span><span class="inspect-val" style="color:${hasKey?'#00ffaa':'#ff3366'}">${hasKey?'DETECTED':'MISSING'}</span></div>
+    <div class="inspect-row"><span class="inspect-label">LAST LATENCY</span><span class="inspect-val">${currentLatency > 0 ? currentLatency + ' ms' : '--'}</span></div>
+  `;
+  
+  inspectorContent.innerHTML = html;
+}
+
+inspectBtn.addEventListener('click', () => {
+  updateInspector();
+  inspectorOverlay.classList.add('show');
+});
+
+closeInspector.addEventListener('click', () => {
+  inspectorOverlay.classList.remove('show');
+});
+
+inspectorOverlay.addEventListener('click', (e) => {
+  if (e.target === inspectorOverlay) inspectorOverlay.classList.remove('show');
+});
+
+/* ============================================================
+   ENERGY MATTER FIELD
+   มวลสารอนุภาค + เส้นพลังงาน + orbital flow
+   ============================================================ */
+const canvas=document.getElementById('energyCanvas'),ctx=canvas.getContext('2d');
+let W=0,H=0,dpr=1,particles=[],mouse={x:-9999,y:-9999,active:false},energyLevel=.74;
+const PARTICLES=Math.min(150,Math.max(85,Math.floor(window.innerWidth/10)));
+
+function resizeCanvas(){
+  dpr=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
+  canvas.width=W*dpr;canvas.height=H*dpr;canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0);
+  particles.length=0;
+  for(let i=0;i<PARTICLES;i++)particles.push(makeParticle(i));
+  particleCount.textContent=particles.length;
+}
+function makeParticle(i){
+  const a=Math.random()*Math.PI*2;
+  const radius=90+Math.random()*Math.min(W,H)*.42;
+  return{
+    angle:a,radius,x:W/2+Math.cos(a)*radius,y:H/2+Math.sin(a)*radius*.68,
+    size:.7+Math.random()*2.1,alpha:.15+Math.random()*.7,
+    speed:(.0008+Math.random()*.0022)*(Math.random()>.5?1:-1),
+    drift:.3+Math.random()*1.4,phase:Math.random()*Math.PI*2,
+    orbit:.7+Math.random()*.7
+  };
+}
+function drawEnergyMatter(time){
+  ctx.clearRect(0,0,W,H);
+  const cx=W/2,cy=H/2;
+  const activity=processing?1.45:(isListening?1.25:(speechSynthesis.speaking?1.35:1));
+  const attract=processing?1.8:1;
+  energyLevel=.65+.12*Math.sin(time*.0013)+(speechSynthesis.speaking?.2:0);
+  energyPct.textContent=Math.round(Math.max(0,Math.min(100,energyLevel*100)))+'%';
+  fieldPct.textContent=Math.round(88+10*Math.sin(time*.0007))+'%';
+
+  for(let i=0;i<particles.length;i++){
+    const p=particles[i];
+    p.angle+=p.speed*activity;
+    const wobble=Math.sin(time*.001*p.drift+p.phase)*18;
+    let r=p.radius+wobble;
+    if(processing)r*=.88+Math.sin(time*.002+p.phase)*.05;
+    p.x=cx+Math.cos(p.angle)*r;
+    p.y=cy+Math.sin(p.angle)*r*.62;
+
+    if(mouse.active){
+      const dx=mouse.x-p.x,dy=mouse.y-p.y,d=Math.hypot(dx,dy);
+      if(d<180){p.x+=dx*.002;p.y+=dy*.002}
     }
 
-    const reader = res.body.getReader();
-    const decoder = new TextDecoder();
-    let buffer = "";
+    const pulse=.55+.45*Math.sin(time*.003+p.phase);
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.size*(.8+pulse*.5),0,Math.PI*2);
+    ctx.fillStyle=`rgba(0,212,255,${p.alpha*(.55+pulse*.45)})`;
+    ctx.shadowBlur=10;ctx.shadowColor='#00d4ff';ctx.fill();
 
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
+    if(i%2===0){
+      const tail=12+18*pulse;
+      ctx.beginPath();ctx.moveTo(p.x,p.y);
+      ctx.lineTo(p.x-Math.cos(p.angle)*tail,p.y-Math.sin(p.angle)*tail*.62);
+      ctx.strokeStyle=`rgba(0,212,255,${p.alpha*.18})`;ctx.lineWidth=.6;ctx.stroke();
+    }
+  }
 
-      buffer += decoder.decode(value, { stream: true });
-      const lines = buffer.split("\n");
-      buffer = lines.pop();
-
-      for (const line of lines) {
-        const trimmed = line.trim();
-        if (!trimmed.startsWith("data:")) continue;
-        const dataStr = trimmed.slice(5).trim();
-        if (dataStr === "[DONE]") continue;
-
-        try {
-          const json = JSON.parse(dataStr);
-          const chunk = json.candidates?.[0]?.content?.parts?.[0]?.text || "";
-
-          if (chunk) {
-            rawMarkdownBuffer += chunk;
-            resultEl.innerHTML = marked.parse(rawMarkdownBuffer);
-            Prism.highlightAllUnder(resultEl);
-            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
-          }
-        } catch (_) { /* Ignore Incomplete Chunk */ }
+  /* dynamic connections */
+  for(let i=0;i<particles.length;i+=2){
+    for(let j=i+1;j<Math.min(i+9,particles.length);j++){
+      const a=particles[i],b=particles[j],dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy);
+      if(d<115){
+        ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
+        ctx.strokeStyle=`rgba(0,212,255,${(1-d/115)*.12})`;ctx.lineWidth=.6;ctx.stroke();
       }
     }
-
-    setStatus("ประมวลผลเสร็จสิ้น ✓", "ok");
-
-  } catch (err) {
-    if (err.name === "AbortError") {
-      setStatus("ยกเลิกการค้นหาเรียบร้อยแล้วค่ะ", "");
-    } else {
-      setStatus("เกิดข้อผิดพลาด: " + err.message, "err");
-    }
-  } finally {
-    setLoading(false);
-    controller = null;
   }
-}
 
-function setLoading(on) {
-  searchBtn.disabled = on;
-  searchBtn.textContent = on ? "กำลังประมวลผล..." : "ค้นหา";
-  stopBtn.style.display = on ? "inline-block" : "none";
+  /* energy tendrils flowing around the core */
+  for(let k=0;k<7;k++){
+    const base=time*.0007*(k%2?-.8:.65)+k;
+    ctx.beginPath();
+    for(let s=0;s<=90;s++){
+      const a=base+s*.075;
+      const r=150+s*1.15+Math.sin(time*.002+s*.15+k)*10;
+      const x=cx+Math.cos(a)*r;
+      const y=cy+Math.sin(a)*r*.52;
+      s===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    }
+    ctx.strokeStyle=`rgba(${k%2?0:80},${k%2?255:212},${k%2?170:255},${.07+energyLevel*.06})`;
+    ctx.lineWidth=1.1;ctx.shadowBlur=12;ctx.shadowColor=k%2?'#00ffaa':'#00d4ff';ctx.stroke();
+  }
+  ctx.shadowBlur=0;
+  requestAnimationFrame(drawEnergyMatter);
 }
+canvas.addEventListener('pointermove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;mouse.active=true});
+canvas.addEventListener('pointerleave',()=>mouse.active=false);
+window.addEventListener('resize',resizeCanvas);
 
-function setStatus(msg, cls) {
-  statusEl.innerHTML = msg;
-  statusEl.className = cls || "";
+/* ============================================================
+   INIT
+   ============================================================ */
+loadProviderConfig();
+resizeCanvas();
+requestAnimationFrame(drawEnergyMatter);
+console.log('%c🤖 JARVIS Multi-API System Online','color:#00d4ff;font-size:16px;font-weight:bold');
+console.log('Providers: Gemini (Free) / OpenAI / Groq / OpenRouter / Custom');
+console.log('Energy Matter Field: ONLINE');
+
+if(!apiKeyInput.value){
+  settingsPanel.hidden=false;
+  providerBadge.textContent='⚙ ใส่ API Key';
+  providerBadge.className='provider-badge';
 }
 </script>
 </body>
