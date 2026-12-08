@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<meta name="description" content="JARVIS AI Assistant - Multi API + Energy Matter HUD + Smart Auth & Proxy Fix"/>
+<meta name="description" content="JARVIS AI Assistant - Multi API + Energy Matter HUD"/>
 <meta name="theme-color" content="#001a33"/>
 <title>J.A.R.V.I.S - Multi API AI Assistant</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='40' fill='%2300d4ff'/></svg>">
@@ -28,6 +28,7 @@ body::after{
 }
 @keyframes gridMove{from{transform:translate(0,0)}to{transform:translate(40px,40px)}}
 
+/* ENERGY MATTER FIELD */
 #energyCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 .energy-vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.5) 100%)}
 .energy-scan{position:fixed;left:0;right:0;height:1px;top:-5%;z-index:3;pointer-events:none;background:linear-gradient(90deg,transparent,#00d4ff,transparent);box-shadow:0 0 20px #00d4ff;opacity:.25;animation:scan 8s linear infinite}
@@ -63,7 +64,7 @@ body::after{
 .core.listening .core-inner{background:radial-gradient(circle,#ff3366 0%,#990022 60%,#330010 100%);box-shadow:0 0 80px #ff3366,inset 0 0 40px rgba(255,255,255,.5);animation:coreBeat .6s ease-in-out infinite alternate}
 .core.speaking .core-inner{background:radial-gradient(circle,#00ffaa 0%,#009966 60%,#003322 100%);box-shadow:0 0 80px #00ffaa,inset 0 0 40px rgba(255,255,255,.5);animation:coreBeat .3s ease-in-out infinite alternate}
 .core.processing .core-inner{background:radial-gradient(circle,#fff 0%,#00d4ff 25%,#0055aa 60%,#001a33 100%);box-shadow:0 0 100px #00d4ff,inset 0 0 50px #fff;animation:coreBeat .45s ease-in-out infinite alternate}
-.core.error .core-inner{background:radial-gradient(circle,#ff3366 0%,#660000 60%,#330000 100%);box-shadow:0 0 80px #ff3366}
+.core.Error .core-inner{background:radial-gradient(circle,#ff3366 0%,#660000 60%,#330000 100%);box-shadow:0 0 80px #ff3366}
 @keyframes coreBeat{from{transform:scale(1)}to{transform:scale(1.1)}}
 
 .waveform{display:flex;gap:6px;height:50px;align-items:center;opacity:.3;transition:.3s}
@@ -73,9 +74,9 @@ body::after{
 @keyframes wave{0%,100%{height:10px}50%{height:45px}}
 
 .status{font-size:14px;letter-spacing:4px;color:#00d4ff;text-shadow:0 0 10px #00d4ff;font-weight:600;text-align:center;min-height:20px}
-.transcript{width:100%;max-height:220px;overflow-y:auto;padding:15px;background:rgba(0,30,50,.5);border:1px solid rgba(0,212,255,.3);border-radius:8px;font-size:14px;line-height:1.6;backdrop-filter:blur(10px);min-height:60px}
+.transcript{width:100%;max-height:200px;overflow-y:auto;padding:15px;background:rgba(0,30,50,.5);border:1px solid rgba(0,212,255,.3);border-radius:8px;font-size:14px;line-height:1.6;backdrop-filter:blur(10px);min-height:60px}
 .transcript::-webkit-scrollbar{width:6px}.transcript::-webkit-scrollbar-thumb{background:#00d4ff;border-radius:3px}
-.msg{margin-bottom:8px;word-wrap:break-word;white-space:pre-line}.msg.user{color:#7fdbff}.msg.ai{color:#00ffaa}.msg .label{font-weight:bold;margin-right:6px;opacity:.7}
+.msg{margin-bottom:8px;word-wrap:break-word}.msg.user{color:#7fdbff}.msg.ai{color:#00ffaa}.msg .label{font-weight:bold;margin-right:6px;opacity:.7}
 .typing{display:flex;gap:6px;padding:4px 16px;justify-content:flex-start;width:100%}.typing[hidden]{display:none}
 .typing span{width:8px;height:8px;border-radius:50%;background:#00ffaa;box-shadow:0 0 10px #00ffaa;animation:bounce 1.4s infinite}.typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}
 @keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-10px)}}
@@ -89,37 +90,22 @@ body::after{
 .text-input-row{display:flex;gap:10px;width:100%}.text-input-row input{flex:1;padding:12px 18px;background:rgba(0,30,50,.7);border:1px solid rgba(0,212,255,.4);border-radius:8px;color:#00d4ff;font-size:14px;outline:none;font-family:inherit;transition:.3s}
 .text-input-row input:focus{border-color:#00d4ff;box-shadow:0 0 15px rgba(0,212,255,.5)}.text-input-row input::placeholder{color:rgba(0,212,255,.4)}.text-input-row .btn{padding:12px 20px;letter-spacing:0}
 
+/* MULTI API SETTINGS */
 .settings{width:100%;padding:15px;display:grid;grid-template-columns:1fr 1fr;gap:10px;background:rgba(0,15,28,.82);border:1px solid rgba(0,212,255,.28);border-radius:12px;backdrop-filter:blur(15px);box-shadow:0 0 30px rgba(0,212,255,.08)}
 .settings[hidden]{display:none}.setting-full{grid-column:1/-1}.setting-label{display:block;font-size:10px;letter-spacing:2px;color:#70eaff;margin:2px 0 6px}
 .settings input,.settings select{width:100%;padding:10px 14px;background:rgba(0,30,50,.8);border:1px solid rgba(0,212,255,.4);border-radius:6px;color:#00d4ff;font-size:13px;outline:none;font-family:inherit}
 .settings input:focus,.settings select:focus{border-color:#00d4ff;box-shadow:0 0 15px rgba(0,212,255,.5)}
-.settings select option{background:#001a33;color:#00d4ff}.setting-actions{display:flex;gap:8px;grid-column:1/-1;flex-wrap:wrap}.setting-actions .btn{padding:9px 15px;font-size:10px;letter-spacing:1px}
-.api-note{font-size:10px;line-height:1.5;color:rgba(170,235,255,.65);grid-column:1/-1}.api-note b{color:#00ffaa}
+.settings select option{background:#001a33;color:#00d4ff}.setting-actions{display:flex;gap:8px;grid-column:1/-1}.setting-actions .btn{padding:9px 15px;font-size:10px;letter-spacing:1px}
+.api-note{font-size:10px;line-height:1.5;color:rgba(170,235,255,.6);grid-column:1/-1}.api-note b{color:#00ffaa}
 
-.checkbox-row{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:8px;background:rgba(255,165,0,.1);border:1px solid rgba(255,165,0,.3);border-radius:6px;margin-top:5px}
-.checkbox-row input[type="checkbox"]{width:18px;height:18px;accent-color:#ff9944;cursor:pointer}
-.checkbox-row label{font-size:12px;color:#ffcc80;cursor:pointer;letter-spacing:1px}
-
-.inspector-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;display:flex;justify-content:center;align-items:center;backdrop-filter:blur(5px);opacity:0;pointer-events:none;transition:.3s}
-.inspector-overlay.show{opacity:1;pointer-events:auto}
-.inspector-box{width:90%;max-width:520px;background:rgba(0,20,40,.95);border:1px solid #00d4ff;border-radius:12px;padding:25px;box-shadow:0 0 40px rgba(0,212,255,.2);transform:translateY(20px);transition:.3s}
-.inspector-overlay.show .inspector-box{transform:translateY(0)}
-.inspector-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;border-bottom:1px solid rgba(0,212,255,.3);padding-bottom:10px}
-.inspector-title{font-size:18px;letter-spacing:2px;color:#00d4ff;font-weight:bold}
-.inspector-close{background:none;border:none;color:#00d4ff;font-size:24px;cursor:pointer}
-.inspect-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px dashed rgba(0,212,255,.2)}
-.inspect-label{color:#70eaff;font-size:12px;letter-spacing:1px}
-.inspect-val{color:#fff;font-family:'Courier New',monospace;font-size:13px;text-align:right;max-width:65%;word-break:break-all}
-.inspect-val.highlight{color:#00ffaa;text-shadow:0 0 5px rgba(0,255,170,.5)}
-.inspect-val.warn{color:#ffcc80}
-
+/* HUD DATA */
 .hud-data{position:fixed;right:20px;bottom:20px;z-index:20;text-align:right;font:9px/1.7 'Courier New',monospace;letter-spacing:1px;color:rgba(0,212,255,.45);pointer-events:none}
 .hud-data b{color:rgba(0,255,170,.8)}
 
 @media(max-width:600px){
  .hud{padding:20px 15px;gap:15px}.rings-wrapper{width:240px;height:240px}.ring-1{width:160px;height:160px}.ring-2{width:200px;height:200px}.ring-3{width:240px;height:240px}.ring-4{width:220px;height:100px}.core{width:100px;height:100px}
  .btn{padding:12px 18px;font-size:11px;letter-spacing:2px}.transcript{max-height:150px;font-size:13px}.top-bar{top:10px;right:10px}.provider-badge{font-size:10px;padding:5px 10px}.icon-btn{width:36px;height:36px;font-size:16px}
- .system-readout{top:10px;left:10px;font-size:8px}.hud-data{right:10px;bottom:10px;font-size:7px}.settings{grid-template-columns:1fr}.setting-full,.setting-actions,.api-note,.checkbox-row{grid-column:auto}
+ .system-readout{top:10px;left:10px;font-size:8px}.hud-data{right:10px;bottom:10px;font-size:7px}.settings{grid-template-columns:1fr}.setting-full,.setting-actions,.api-note{grid-column:auto}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important}}
 </style>
@@ -138,37 +124,37 @@ body::after{
 
 <div class="top-bar">
   <div class="provider-badge" id="providerBadge">—</div>
-  <button id="inspectBtn" class="icon-btn" aria-label="ตรวจสอบ API" title="ตรวจสอบ API">🔍</button>
   <button id="toggleSettings" class="icon-btn" aria-label="ตั้งค่า" title="ตั้งค่า">⚙️</button>
-</div>
-
-<div class="inspector-overlay" id="inspectorOverlay">
-  <div class="inspector-box">
-    <div class="inspector-header">
-      <span class="inspector-title">API DIAGNOSTIC</span>
-      <button class="inspector-close" id="closeInspector">×</button>
-    </div>
-    <div id="inspectorContent"><div style="text-align:center;color:#70eaff;padding:20px;">Analyzing...</div></div>
-  </div>
 </div>
 
 <div class="hud">
   <div class="rings-wrapper">
-    <div class="ring ring-1"></div><div class="ring ring-2"></div><div class="ring ring-3"></div><div class="ring ring-4"></div>
-    <div class="core" id="core"><div class="core-inner"></div><div class="core-pulse"></div></div>
+    <div class="ring ring-1"></div>
+    <div class="ring ring-2"></div>
+    <div class="ring ring-3"></div>
+    <div class="ring ring-4"></div>
+    <div class="core" id="core">
+      <div class="core-inner"></div>
+      <div class="core-pulse"></div>
+    </div>
   </div>
 
   <div class="waveform" id="waveform">
-    <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
   </div>
 
   <div class="status" id="status" aria-live="polite">SYSTEM READY</div>
   <div class="transcript" id="transcript" role="log" aria-live="polite" aria-label="บทสนทนา"></div>
 
-  <div class="typing" id="typing" hidden aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="typing" id="typing" hidden aria-hidden="true">
+    <span></span><span></span><span></span>
+  </div>
 
   <div class="controls">
-    <button id="listenBtn" class="btn" aria-label="เริ่มฟังเสียง"><span class="dot"></span> ACTIVATE</button>
+    <button id="listenBtn" class="btn" aria-label="เริ่มฟังเสียง">
+      <span class="dot"></span> ACTIVATE
+    </button>
     <button id="stopBtn" class="btn ghost" aria-label="หยุดพูด" hidden>⏹ STOP</button>
     <button id="clearBtn" class="btn ghost" aria-label="ล้างบทสนทนา">CLEAR</button>
   </div>
@@ -191,22 +177,16 @@ body::after{
     </div>
     <div>
       <label class="setting-label" for="modelSelect">MODEL</label>
-      <select id="modelSelect"><option value="">-- รอการตรวจจับ --</option></select>
+      <select id="modelSelect"></select>
     </div>
     <div class="setting-full">
       <label class="setting-label" for="apiKey">API KEY</label>
-      <input type="password" id="apiKey" placeholder="วาง API Key ที่นี่..." autocomplete="off" spellcheck="false" />
+      <input type="password" id="apiKey" placeholder="ใส่ API Key ของค่ายที่เลือก..." autocomplete="off" spellcheck="false" />
     </div>
     <div class="setting-full" id="customUrlWrap" hidden>
       <label class="setting-label" for="customUrl">CUSTOM ENDPOINT</label>
       <input type="text" id="customUrl" placeholder="https://your-server.example/v1/chat/completions" />
     </div>
-
-    <div class="checkbox-row">
-      <input type="checkbox" id="useProxy" />
-      <label for="useProxy">🛡️ เปิดใช้ CORS Proxy (ใช้เฉพาะกรณีติด CORS จริง — Proxy บางตัวอาจตัด Auth Header)</label>
-    </div>
-
     <div>
       <label class="setting-label" for="langSelect">VOICE LANGUAGE</label>
       <select id="langSelect">
@@ -223,7 +203,9 @@ body::after{
       <button id="testApiBtn" class="btn ghost">TEST API</button>
     </div>
     <div class="api-note">
-      <b>หมายเหตุ:</b> แนะนำให้ปิด CORS Proxy เมื่อทดสอบ OpenAI, Groq หรือ Gemini ก่อน หากเซิร์ฟเวอร์ปลายทางแจ้งว่าไม่พบ Authentication Header ให้ตรวจ API Key และลองปิด Proxy เพื่อให้ Browser ส่ง Header ตรงไปยังปลายทางค่ะ
+      <b>หมายเหตุ:</b> API Key ถูกเก็บไว้ใน browser ของเครื่องนี้เท่านั้นตามโค้ดนี้
+      การเรียก API จาก HTML โดยตรงอาจถูกจำกัดด้วย CORS ของผู้ให้บริการบางราย
+      หากใช้จริงในงาน production ควรย้าย API Key ไป backend/proxy
     </div>
   </div>
 </div>
@@ -237,690 +219,496 @@ body::after{
 
 <script>
 /* ============================================================
-   JARVIS MULTI-API + SMART AUTH & PROXY FIX
+   JARVIS MULTI-API + ENERGY MATTER (FIXED VOICE)
    ============================================================ */
 
-const core = document.getElementById('core');
-const statusEl = document.getElementById('status');
-const transcript = document.getElementById('transcript');
-const listenBtn = document.getElementById('listenBtn');
-const clearBtn = document.getElementById('clearBtn');
-const stopBtn = document.getElementById('stopBtn');
-const waveform = document.getElementById('waveform');
-const typing = document.getElementById('typing');
-const apiKeyInput = document.getElementById('apiKey');
-const langSelect = document.getElementById('langSelect');
-const textInput = document.getElementById('textInput');
-const sendBtn = document.getElementById('sendBtn');
-const toggleSettings = document.getElementById('toggleSettings');
-const settingsPanel = document.getElementById('settingsPanel');
-const providerBadge = document.getElementById('providerBadge');
-const providerSelect = document.getElementById('providerSelect');
-const modelSelect = document.getElementById('modelSelect');
-const customUrl = document.getElementById('customUrl');
-const customUrlWrap = document.getElementById('customUrlWrap');
-const temperatureInput = document.getElementById('temperature');
-const saveApiBtn = document.getElementById('saveApiBtn');
-const testApiBtn = document.getElementById('testApiBtn');
-const systemState = document.getElementById('systemState');
-const matterState = document.getElementById('matterState');
-const fieldPct = document.getElementById('fieldPct');
-const particleCount = document.getElementById('particleCount');
-const energyPct = document.getElementById('energyPct');
-const latencyEl = document.getElementById('latency');
-const useProxyCheck = document.getElementById('useProxy');
+const core=document.getElementById('core');
+const statusEl=document.getElementById('status');
+const transcript=document.getElementById('transcript');
+const listenBtn=document.getElementById('listenBtn');
+const clearBtn=document.getElementById('clearBtn');
+const stopBtn=document.getElementById('stopBtn');
+const waveform=document.getElementById('waveform');
+const typing=document.getElementById('typing');
+const apiKeyInput=document.getElementById('apiKey');
+const langSelect=document.getElementById('langSelect');
+const textInput=document.getElementById('textInput');
+const sendBtn=document.getElementById('sendBtn');
+const toggleSettings=document.getElementById('toggleSettings');
+const settingsPanel=document.getElementById('settingsPanel');
+const providerBadge=document.getElementById('providerBadge');
+const providerSelect=document.getElementById('providerSelect');
+const modelSelect=document.getElementById('modelSelect');
+const customUrl=document.getElementById('customUrl');
+const customUrlWrap=document.getElementById('customUrlWrap');
+const temperatureInput=document.getElementById('temperature');
+const saveApiBtn=document.getElementById('saveApiBtn');
+const testApiBtn=document.getElementById('testApiBtn');
+const systemState=document.getElementById('systemState');
+const matterState=document.getElementById('matterState');
+const fieldPct=document.getElementById('fieldPct');
+const particleCount=document.getElementById('particleCount');
+const energyPct=document.getElementById('energyPct');
+const latencyEl=document.getElementById('latency');
 
-const inspectBtn = document.getElementById('inspectBtn');
-const inspectorOverlay = document.getElementById('inspectorOverlay');
-const closeInspector = document.getElementById('closeInspector');
-const inspectorContent = document.getElementById('inspectorContent');
+let isListening=false, recognition=null, processing=false, currentLatency=0;
+let voicesLoaded = false;
 
-let isListening = false;
-let recognition = null;
-let processing = false;
-let currentLatency = 0;
-
-const SYSTEM_PROMPT = 'คุณคือ JARVIS ผู้ช่วย AI อัจฉริยะ สไตล์ Iron Man ตอบสุภาพ กระชับ ตรงประเด็น เรียกผู้ใช้ว่า "ชินอิจิ" ตอบเป็นภาษาเดียวกับที่ผู้ใช้ถาม';
-
-let conversationHistory = [{
-  role: 'system',
-  content: SYSTEM_PROMPT
+let conversationHistory=[{
+  role:'system',
+  content:'คุณคือ JARVIS ผู้ช่วย AI อัจฉริยะ สไตล์ Iron Man ตอบสุภาพ กระชับ ตรงประเด็น เรียกผู้ใช้ว่า "ท่าน" ตอบเป็นภาษาไทยเสมอ除非用户明确要求使用其他语言'
 }];
 
-const PROVIDERS = {
-  gemini: {
-    name: 'Google (Gemini)', company: 'Google LLC', className: 'gemini',
-    url: 'https://generativelanguage.googleapis.com/v1beta/models/',
-    fallbackModels: ['gemini-3.5-flash', 'gemini-3.5-flash', 'gemini-1.5-flash'],
-    type: 'gemini', version: 'v1beta'
+/* ============================================================
+   MULTI API CONFIG
+   ============================================================ */
+const PROVIDERS={
+  gemini:{
+    name:'Gemini Free',
+    className:'gemini',
+    url:'https://generativelanguage.googleapis.com/v1beta/models/',
+    models:['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-3.5-flash','gemini-3.1-flash-lite'],
+    type:'gemini'
   },
-  openai: {
-    name: 'OpenAI GPT', company: 'OpenAI, Inc.', className: 'openai',
-    url: 'https://api.openai.com/v1/chat/completions',
-    fallbackModels: ['gpt-4o-mini', 'gpt-4o', 'gpt-4.1-mini'],
-    type: 'openai', version: 'v1'
+  openai:{
+    name:'OpenAI',
+    className:'openai',
+    url:'https://api.openai.com/v1/chat/completions',
+    models:['gpt-4o-mini','gpt-4o','gpt-4.1-mini','gpt-4.1'],
+    type:'openai'
   },
-  groq: {
-    name: 'Groq Cloud', company: 'Groq, Inc.', className: 'groq',
-    url: 'https://api.groq.com/openai/v1/chat/completions',
-    fallbackModels: ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant'],
-    type: 'openai', version: 'v1 (Compat)'
+  groq:{
+    name:'Groq',
+    className:'groq',
+    url:'https://api.groq.com/openai/v1/chat/completions',
+    models:['llama-3.3-70b-versatile','llama-3.1-8b-instant','openai/gpt-oss-120b','openai/gpt-oss-20b'],
+    type:'openai'
   },
-  openrouter: {
-    name: 'OpenRouter', company: 'OpenRouter AI', className: 'openrouter',
-    url: 'https://openrouter.ai/api/v1/chat/completions',
-    fallbackModels: ['openai/gpt-4o-mini', 'google/gemini-2.0-flash-001', 'meta-llama/llama-3.3-70b-instruct'],
-    type: 'openai', version: 'v1 (Aggregator)'
+  openrouter:{
+    name:'OpenRouter',
+    className:'openrouter',
+    url:'https://openrouter.ai/api/v1/chat/completions',
+    models:['openai/gpt-4o-mini','google/gemini-2.5-flash','meta-llama/llama-3.3-70b-instruct','qwen/qwen3-32b'],
+    type:'openai'
   },
-  custom: {
-    name: 'Custom Endpoint', company: 'Unknown / Self-Hosted', className: 'custom',
-    url: '', fallbackModels: ['custom-model'], type: 'openai', version: 'Custom'
+  custom:{
+    name:'Custom',
+    className:'custom',
+    url:'',
+    models:['custom-model'],
+    type:'openai'
   }
 };
 
-function sanitizeKey(raw) {
-  return String(raw || '').replace(/[\r\n\t]+/g, '').trim();
+function storageKey(provider){return 'jarvis_'+provider+'_api_key'}
+function loadProviderConfig(){
+  const p=localStorage.getItem('jarvis_provider')||'gemini';
+  providerSelect.value=PROVIDERS[p]?p:'gemini';
+  langSelect.value=localStorage.getItem('jarvis_lang')||'th-TH';
+  customUrl.value=localStorage.getItem('jarvis_custom_url')||'';
+  temperatureInput.value=localStorage.getItem('jarvis_temperature')||'.7';
+  refreshProviderUI(false);
 }
-
-function maskKey(key) {
-  const k = sanitizeKey(key);
-  if (!k) return 'EMPTY';
-  if (k.length <= 10) return '••••' + k.slice(-2);
-  return k.slice(0, 6) + '••••••' + k.slice(-4);
-}
-
-function wrapUrl(url) {
-  if (!useProxyCheck.checked) return url;
-  return 'https://corsproxy.io/?' + encodeURIComponent(url);
-}
-
-function storageKey(provider) {
-  return 'jarvis_' + provider + '_api_key';
-}
-
-function setStatus(text, stateClass = '') {
-  statusEl.textContent = text;
-  core.className = 'core' + (stateClass ? ' ' + stateClass : '');
-  matterState.textContent = stateClass === 'error' ? 'ALERT' : stateClass === 'processing' ? 'ACTIVE' : 'STABLE';
-}
-
-function addMessage(sender, text) {
-  const div = document.createElement('div');
-  div.className = 'msg ' + sender;
-  const label = document.createElement('span');
-  label.className = 'label';
-  label.textContent = sender === 'user' ? 'ชินอิจิ:' : 'JARVIS:';
-  const body = document.createElement('span');
-  body.textContent = ' ' + text;
-  div.appendChild(label);
-  div.appendChild(body);
-  transcript.appendChild(div);
-  transcript.scrollTop = transcript.scrollHeight;
-}
-
-function loadProviderConfig() {
-  const p = localStorage.getItem('jarvis_provider') || 'gemini';
-  providerSelect.value = PROVIDERS[p] ? p : 'gemini';
-  langSelect.value = localStorage.getItem('jarvis_lang') || 'th-TH';
-  customUrl.value = localStorage.getItem('jarvis_custom_url') || '';
-  temperatureInput.value = localStorage.getItem('jarvis_temperature') || '.7';
-  useProxyCheck.checked = localStorage.getItem('jarvis_use_proxy') === 'true';
-  refreshProviderUI(true);
-}
-
-function refreshProviderUI(loadKey = true) {
-  const provider = providerSelect.value;
-  const cfg = PROVIDERS[provider];
-  modelSelect.innerHTML = '';
-  cfg.fallbackModels.forEach(m => {
-    const o = document.createElement('option');
-    o.value = m;
-    o.textContent = m;
-    modelSelect.appendChild(o);
+function refreshProviderUI(loadKey=true){
+  const cfg=PROVIDERS[providerSelect.value];
+  modelSelect.innerHTML='';
+  cfg.models.forEach(m=>{
+    const o=document.createElement('option');o.value=m;o.textContent=m;modelSelect.appendChild(o);
   });
-  const savedModel = localStorage.getItem('jarvis_' + provider + '_model');
-  if (savedModel) {
-    if (![...modelSelect.options].some(opt => opt.value === savedModel)) {
-      const customOpt = document.createElement('option');
-      customOpt.value = savedModel;
-      customOpt.textContent = savedModel;
-      modelSelect.appendChild(customOpt);
-    }
-    modelSelect.value = savedModel;
-  } else if (modelSelect.options.length > 0) {
-    modelSelect.selectedIndex = 0;
-  }
-
-  if (loadKey) {
-    apiKeyInput.value = sanitizeKey(localStorage.getItem(storageKey(provider)) || '');
-  }
-  customUrlWrap.hidden = provider !== 'custom';
-  providerBadge.textContent = '● ' + cfg.name;
-  providerBadge.className = 'provider-badge ' + cfg.className;
+  const savedModel=localStorage.getItem('jarvis_'+providerSelect.value+'_model');
+  if(savedModel && cfg.models.includes(savedModel)) modelSelect.value=savedModel;
+  if(loadKey) apiKeyInput.value=localStorage.getItem(storageKey(providerSelect.value))||'';
+  customUrlWrap.hidden=providerSelect.value!=='custom';
+  providerBadge.textContent='● '+cfg.name;
+  providerBadge.className='provider-badge '+cfg.className;
 }
-
-providerSelect.addEventListener('change', () => refreshProviderUI(true));
-modelSelect.addEventListener('change', () => {
-  if (modelSelect.value) {
-    localStorage.setItem('jarvis_' + providerSelect.value + '_model', modelSelect.value);
-  }
+providerSelect.addEventListener('change',()=>refreshProviderUI(true));
+modelSelect.addEventListener('change',()=>localStorage.setItem('jarvis_'+providerSelect.value+'_model',modelSelect.value));
+saveApiBtn.addEventListener('click',()=>{
+  localStorage.setItem(storageKey(providerSelect.value),apiKeyInput.value.trim());
+  localStorage.setItem('jarvis_provider',providerSelect.value);
+  localStorage.setItem('jarvis_lang',langSelect.value);
+  localStorage.setItem('jarvis_custom_url',customUrl.value.trim());
+  localStorage.setItem('jarvis_temperature',temperatureInput.value);
+  localStorage.setItem('jarvis_'+providerSelect.value+'_model',modelSelect.value);
+  setStatus('✓ CONFIG SAVED');
+  setTimeout(()=>setStatus('SYSTEM READY'),1200);
 });
-useProxyCheck.addEventListener('change', () => {
-  localStorage.setItem('jarvis_use_proxy', useProxyCheck.checked);
-  setStatus(useProxyCheck.checked ? '🛡️ PROXY MODE ON' : 'DIRECT MODE');
-  setTimeout(() => { if (!processing) setStatus('SYSTEM READY'); }, 1500);
-});
+toggleSettings.addEventListener('click',()=>settingsPanel.hidden=!settingsPanel.hidden);
 
-function getApiConfig() {
-  const key = sanitizeKey(apiKeyInput.value) || sanitizeKey(localStorage.getItem(storageKey(providerSelect.value)));
-  if (!key) {
-    throw new Error('NO_API_KEY');
-  }
-  const cfg = PROVIDERS[providerSelect.value];
-  if (!cfg) throw new Error('ไม่พบ Provider ที่เลือก');
-  const endpoint = providerSelect.value === 'custom' ? customUrl.value.trim() : cfg.url;
-  if (providerSelect.value === 'custom' && !endpoint) {
-    throw new Error('กรุณาใส่ Custom Endpoint URL ก่อนค่ะ');
-  }
-  const model = modelSelect.value || cfg.fallbackModels[0] || '';
-  if (!model) {
-    throw new Error('กรุณาเลือก Model ก่อนค่ะ');
-  }
-  return {
-    ...cfg,
-    providerId: providerSelect.value,
-    endpoint,
-    key,
-    model
-  };
+function getApiConfig(){
+  const key=apiKeyInput.value.trim();
+  if(!key) throw new Error('กรุณาใส่ API Key ก่อนครับ');
+  const cfg=PROVIDERS[providerSelect.value];
+  if(!cfg) throw new Error('ไม่พบ Provider');
+  if(providerSelect.value==='custom' && !customUrl.value.trim()) throw new Error('กรุณาใส่ Custom Endpoint');
+  return {...cfg,key,model:modelSelect.value,customUrl:customUrl.value.trim()};
 }
 
-function buildOpenAIHeaders(cfg) {
-  const cleanKey = sanitizeKey(cfg.key);
-  if (!cleanKey) {
-    throw new Error('NO_API_KEY');
+function buildOpenAIHeaders(cfg){
+  const h={'Content-Type':'application/json','Authorization':'Bearer '+cfg.key};
+  if(providerSelect.value==='openrouter'){
+    h['HTTP-Referer']=location.href;
+    h['X-Title']='JARVIS Multi API';
   }
-
-  const headers = {
-    'Content-Type': 'application/json',
-    'Authorization': 'Bearer ' + cleanKey
-  };
-
-  if (cfg.providerId === 'openrouter') {
-    headers['X-Title'] = 'JARVIS Multi API';
-    if (location.protocol.startsWith('http')) {
-      headers['HTTP-Referer'] = location.origin;
-    }
-  }
-
-  return headers;
+  return h;
 }
 
-async function fetchModelsFromAPI(cfg) {
-  const cleanKey = sanitizeKey(cfg.key);
-  if (!cleanKey) throw new Error('NO_API_KEY');
-
-  let url = '';
-  let headers = { 'Content-Type': 'application/json' };
-
-  if (cfg.providerId === 'gemini') {
-    url = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(cleanKey)}`;
-  } else if (cfg.providerId === 'openai') {
-    url = 'https://api.openai.com/v1/models';
-    headers['Authorization'] = 'Bearer ' + cleanKey;
-  } else if (cfg.providerId === 'groq') {
-    url = 'https://api.groq.com/openai/v1/models';
-    headers['Authorization'] = 'Bearer ' + cleanKey;
-  } else if (cfg.providerId === 'openrouter') {
-    url = 'https://openrouter.ai/api/v1/models';
-    headers['Authorization'] = 'Bearer ' + cleanKey;
-  } else if (cfg.providerId === 'custom') {
-    url = cfg.endpoint.replace(/\/chat\/completions\/?$/, '') + '/models';
-    headers['Authorization'] = 'Bearer ' + cleanKey;
-  }
-
-  if (!url) return [];
-
-  const res = await fetch(wrapUrl(url), { method: 'GET', headers });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(data.error?.message || data.message || `HTTP ${res.status}`);
-  }
-
-  if (cfg.providerId === 'gemini') {
-    return (data.models || [])
-      .filter(m => !m.supportedGenerationMethods || m.supportedGenerationMethods.includes('generateContent'))
-      .map(m => ({ id: m.name.replace('models/', '') }));
-  }
-  return Array.isArray(data.data) ? data.data : [];
-}
-
-saveApiBtn.addEventListener('click', async () => {
-  const cleanKey = sanitizeKey(apiKeyInput.value);
-  apiKeyInput.value = cleanKey;
-
-  if (!cleanKey) {
-    setStatus('⚠ กรุณาใส่ API KEY', 'error');
-    addMessage('ai', '⚠ ช่อง API Key ยังว่างอยู่ค่ะ ชินอิจิวาง API Key ก่อนกด SAVE CONFIG นะคะ');
-    apiKeyInput.focus();
-    return;
-  }
-
-  const provider = providerSelect.value;
-  localStorage.setItem(storageKey(provider), cleanKey);
-  localStorage.setItem('jarvis_provider', provider);
-  localStorage.setItem('jarvis_lang', langSelect.value);
-  localStorage.setItem('jarvis_custom_url', customUrl.value.trim());
-  localStorage.setItem('jarvis_temperature', temperatureInput.value);
-  localStorage.setItem('jarvis_use_proxy', useProxyCheck.checked);
-  if (modelSelect.value) {
-    localStorage.setItem('jarvis_' + provider + '_model', modelSelect.value);
-  }
-
-  setStatus('🔍 SCANNING MODELS...', 'processing');
-  const origText = saveApiBtn.textContent;
-  saveApiBtn.textContent = 'SCANNING...';
-  saveApiBtn.disabled = true;
-
-  try {
-    const cfg = getApiConfig();
-    const models = await fetchModelsFromAPI(cfg);
-    if (models.length > 0) {
-      const currentSaved = localStorage.getItem('jarvis_' + provider + '_model');
-      modelSelect.innerHTML = '';
-      models.forEach(m => {
-        const id = m.id || m.name;
-        if (!id) return;
-        const opt = document.createElement('option');
-        opt.value = id;
-        opt.textContent = id;
-        modelSelect.appendChild(opt);
-      });
-      const preferred =
-        (currentSaved && [...modelSelect.options].some(o => o.value === currentSaved) ? currentSaved : null) ||
-        models.map(m => m.id || m.name).find(id => /2\.5-flash|2\.0-flash|flash|mini|8b|instant/i.test(id)) ||
-        (modelSelect.options[0]?.value);
-      if (preferred) {
-        modelSelect.value = preferred;
-        localStorage.setItem('jarvis_' + provider + '_model', preferred);
-      }
-      setStatus('✓ SAVED & READY');
-      addMessage('ai', `✅ บันทึกการตั้งค่าเรียบร้อยแล้วค่ะ ตรวจพบโมเดล ${models.length} รายการ (เลือก: ${modelSelect.value})`);
-    } else {
-      throw new Error('Empty models list');
-    }
-  } catch (err) {
-    console.warn('Model scan note:', err);
-    setStatus('✓ CONFIG SAVED');
-    addMessage('ai', `✓ บันทึก API Key และตั้งค่าเรียบร้อยแล้วค่ะ (ใช้โมเดล ${modelSelect.value} — ยังไม่ต้องกังวลหากรายการโมเดลไม่โหลดอัตโนมัติ ลองกด TEST API เพื่อทดสอบส่งข้อความได้เลยค่ะ)`);
-  } finally {
-    saveApiBtn.textContent = origText;
-    saveApiBtn.disabled = false;
-    setTimeout(() => { if (!processing) setStatus('SYSTEM READY'); }, 3500);
-  }
-});
-
-async function callOpenAICompatible(cfg, messages) {
-  const headers = buildOpenAIHeaders(cfg);
-  const body = {
-    model: cfg.model,
+async function callOpenAICompatible(cfg,messages){
+  const url=providerSelect.value==='custom'?cfg.customUrl:cfg.url;
+  const body={
+    model:cfg.model,
     messages,
-    temperature: Math.min(2, Math.max(0, Number(temperatureInput.value) || 0.7)),
-    max_tokens: 600
+    temperature:Number(temperatureInput.value)||.7,
+    max_tokens:500
   };
-
-  const res = await fetch(wrapUrl(cfg.endpoint), {
-    method: 'POST',
-    headers,
-    body: JSON.stringify(body)
-  });
-
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(data.error?.message || data.message || `HTTP ${res.status}`);
-  }
-
-  const reply = data.choices?.[0]?.message?.content;
-  if (!reply) throw new Error('API ไม่ส่งข้อความตอบกลับ');
+  const res=await fetch(url,{method:'POST',headers:buildOpenAIHeaders(cfg),body:JSON.stringify(body)});
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok) throw new Error(data.error?.message||data.message||`HTTP ${res.status}`);
+  const reply=data.choices?.[0]?.message?.content;
+  if(!reply) throw new Error('API ไม่ส่งข้อความตอบกลับ');
   return String(reply).trim();
 }
 
-async function callGemini(cfg, messages) {
-  const url = `${PROVIDERS.gemini.url}${encodeURIComponent(cfg.model)}:generateContent?key=${encodeURIComponent(cfg.key)}`;
-  const contents = messages
-    .filter(m => m.role !== 'system')
-    .map(m => ({
-      role: m.role === 'assistant' ? 'model' : 'user',
-      parts: [{ text: m.content }]
-    }));
-
-  const systemMsg = messages.find(m => m.role === 'system');
-  const body = {
-    contents,
-    generationConfig: {
-      temperature: Math.min(2, Math.max(0, Number(temperatureInput.value) || 0.7)),
-      maxOutputTokens: 600
-    }
+/* ============================================================
+   GEMINI API FUNCTION (Free Tier / v1beta)
+   ============================================================ */
+async function callGemini(cfg,messages){
+  const url=PROVIDERS.gemini.url+encodeURIComponent(cfg.model)+':generateContent?key='+encodeURIComponent(cfg.key);
+  
+  const contents=messages.filter(m=>m.role!=='system').map(m=>({
+    role:m.role==='assistant'?'model':'user',
+    parts:[{text:m.content}]
+  }));
+  
+  const system=messages.find(m=>m.role==='system');
+  const body={contents};
+  
+  if(system) body.systemInstruction={parts:[{text:system.content}]};
+  body.generationConfig={
+    temperature:Number(temperatureInput.value)||.7,
+    maxOutputTokens:500
   };
-  if (systemMsg) {
-    body.systemInstruction = { parts: [{ text: systemMsg.content }] };
-  }
-
-  const res = await fetch(wrapUrl(url), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body)
+  
+  const res=await fetch(url,{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(body)
   });
-
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(data.error?.message || data.message || `HTTP ${res.status}`);
-  }
-
-  const reply = data.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim();
-  if (!reply) throw new Error('Gemini ไม่ส่งข้อความตอบกลับ');
+  
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok) throw new Error(data.error?.message||`HTTP ${res.status}`);
+  
+  const reply=data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('').trim();
+  if(!reply) throw new Error('Gemini ไม่ส่งข้อความตอบกลับ');
   return reply;
 }
 
-async function callProvider(cfg, messages) {
-  return cfg.type === 'gemini' ? callGemini(cfg, messages) : callOpenAICompatible(cfg, messages);
+async function callProvider(cfg,messages){
+  return cfg.type==='gemini'?callGemini(cfg,messages):callOpenAICompatible(cfg,messages);
 }
 
-function friendlyError(err) {
-  const raw = String(err?.message || err || '');
-  const s = raw.toLowerCase();
-
-  if (raw === 'NO_API_KEY') {
-    return 'ยังไม่ได้กรอก API Key → เปิดตั้งค่า (⚙️) กรอก API Key แล้วกด SAVE CONFIG ก่อนค่ะ';
-  }
-  if (s.includes('missing authentication')) {
-    return useProxyCheck.checked
-      ? 'ปลายทางแจ้งไม่พบ Authentication Header → ปิด CORS Proxy แล้วลอง TEST API ใหม่ หรือตรวจว่าใส่ API Key ครบถ้วนค่ะ'
-      : 'ปลายทางแจ้งไม่พบ Authentication Header → ตรวจสอบว่า API Key ถูกต้อง และกด SAVE CONFIG ใหม่อีกครั้งค่ะ';
-  }
-  if (s.includes('401') || s.includes('unauthorized') || s.includes('invalid api key') || s.includes('api_key_invalid')) {
-    return 'API Key ไม่ถูกต้องหรือหมดอายุ → ตรวจสอบคีย์ของ Provider ที่เลือกและกด SAVE CONFIG ใหม่ค่ะ';
-  }
-  if (s.includes('403') || s.includes('permission')) {
-    return 'ไม่มีสิทธิ์เข้าถึง Endpoint หรือ Model นี้ → ตรวจสอบสิทธิ์ของ API Key หรือเปลี่ยน Model ค่ะ';
-  }
-  if (s.includes('429') || s.includes('quota') || s.includes('rate limit')) {
-    return 'เกินโควตาหรือคำขอถี่เกินไป (429 / Quota) → รอสักครู่หรือตรวจสอบโควตาบัญชีค่ะ';
-  }
-  if (s.includes('failed to fetch') || s.includes('networkerror') || s.includes('cors')) {
-    return useProxyCheck.checked
-      ? 'เชื่อมต่อเครือข่ายหรือ CORS Proxy ไม่สำเร็จ → ลองปิด/เปิด CORS Proxy หรือตรวจสอบการเชื่อมต่ออินเทอร์เน็ตค่ะ'
-      : 'เชื่อมต่อไม่สำเร็จ (อาจติด CORS หรือเครือข่าย) → ลองติ๊ก "เปิดใช้ CORS Proxy" แล้วกด SAVE CONFIG ค่ะ';
-  }
-  return raw || 'เกิดข้อผิดพลาดที่ไม่ทราบสาเหตุ';
-}
-
-async function testConnection() {
+async function testConnection(){
   let cfg;
-  try {
-    cfg = getApiConfig();
-  } catch (e) {
-    addMessage('ai', '❌ API TEST: ' + friendlyError(e));
-    setStatus('API ERROR', 'error');
-    settingsPanel.hidden = false;
-    return;
-  }
-
-  setStatus('⚙ TESTING API...', 'processing');
-  testApiBtn.disabled = true;
-  const start = performance.now();
-
-  try {
-    const reply = await callProvider(cfg, [
-      { role: 'system', content: SYSTEM_PROMPT },
-      { role: 'user', content: 'ตอบสั้นๆ แค่ว่า READY' }
-    ]);
-    currentLatency = Math.round(performance.now() - start);
-    latencyEl.textContent = currentLatency + ' ms';
-    addMessage('ai', `✓ API ONLINE (${cfg.model} · ${currentLatency} ms): ${reply}`);
+  try{cfg=getApiConfig()}catch(e){addMessage('ai','⚠ '+e.message);settingsPanel.hidden=false;return}
+  setStatus('⚙ TESTING API...');
+  testApiBtn.disabled=true;
+  const t=performance.now();
+  try{
+    const reply=await callProvider(cfg,[...conversationHistory,{role:'user',content:'ตอบคำว่า TEST สำเร็จ สั้น ๆ'}]);
+    currentLatency=Math.round(performance.now()-t);
+    latencyEl.textContent=currentLatency+' ms';
+    addMessage('ai','✓ API ONLINE: '+reply);
     setStatus('API ONLINE');
-  } catch (e) {
-    addMessage('ai', '❌ API TEST: ' + friendlyError(e));
-    setStatus('API ERROR', 'error');
-  } finally {
-    testApiBtn.disabled = false;
+  }catch(e){
+    addMessage('ai','❌ API TEST: '+friendlyError(e));
+    setStatus('API ERROR');
+  }finally{
+    testApiBtn.disabled=false;
   }
 }
+testApiBtn.addEventListener('click',testConnection);
 
-testApiBtn.addEventListener('click', testConnection);
-
-/* ============================================================
-   CHAT & VOICE (STT / TTS)
-   ============================================================ */
-function speakText(text) {
-  if (!('speechSynthesis' in window)) return;
-  try {
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = langSelect.value || 'th-TH';
-    utter.rate = 1.02;
-    utter.onstart = () => {
-      stopBtn.hidden = false;
-      waveform.classList.add('active');
-      setStatus('SPEAKING', 'speaking');
-    };
-    utter.onend = utter.onerror = () => {
-      stopBtn.hidden = true;
-      waveform.classList.remove('active');
-      if (!processing && !isListening) setStatus('SYSTEM READY');
-    };
-    window.speechSynthesis.speak(utter);
-  } catch (_) {}
+function friendlyError(err){
+  const s=String(err?.message||err).toLowerCase();
+  if(s.includes('quota')||s.includes('billing')||s.includes('credit')) return 'เครดิต/โควตา API ไม่เพียงพอ';
+  if(s.includes('401')||s.includes('403')||s.includes('api key')||s.includes('invalid')) return 'API Key ไม่ถูกต้องหรือไม่มีสิทธิ์';
+  if(s.includes('cors')) return 'ผู้ให้บริการบล็อกการเรียกจาก browser (CORS) ต้องใช้ backend/proxy';
+  if(s.includes('429')) return 'คำขอเกินโควตารายนาที (Rate Limit Error 429) กรุณารอสักครู่';
+  return err?.message||'ไม่ทราบสาเหตุ';
 }
 
-stopBtn.addEventListener('click', () => {
-  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-  stopBtn.hidden = true;
-  waveform.classList.remove('active');
-  setStatus('SYSTEM READY');
-});
+/* ============================================================
+   SPEECH RECOGNITION & SYNTHESIS (FIXED)
+   ============================================================ */
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SpeechRecognition){
+  setStatus('⚠ เบราว์เซอร์ไม่รองรับ กรุณาใช้ Chrome/Edge');listenBtn.disabled=true;
+}else{
+  recognition=new SpeechRecognition();
+  recognition.continuous=false;recognition.interimResults=true;recognition.lang=langSelect.value;
+  recognition.onstart=()=>{
+    isListening=true;core.classList.add('listening');core.classList.remove('speaking','error','processing');
+    waveform.classList.add('active');listenBtn.classList.add('active');systemState.textContent='LISTENING';matterState.textContent='RESPONDING';setStatus('🎤 กำลังฟัง...');
+  };
+  recognition.onresult=e=>{
+    const t=Array.from(e.results).map(r=>r[0].transcript).join('');
+    setStatus(`🎤 "${t}"`);
+    if(e.results[e.results.length-1].isFinal) handleUserInput(t);
+  };
+  recognition.onerror=e=>{
+    let msg=`⚠ ${e.error}`;if(e.error==='not-allowed')msg='⚠ กรุณาอนุญาตไมโครโฟน';if(e.error==='no-speech')msg='⚠ ไม่ได้ยินเสียง';
+    setStatus(msg);stopListening();
+  };
+  recognition.onend=()=>stopListening();
+}
+function startListening(){
+  if(!recognition)return;
+  recognition.lang=langSelect.value;
+  try{recognition.start()}catch(e){console.warn('Recognition already started')}
+}
+function stopListening(){
+  isListening=false;core.classList.remove('listening');waveform.classList.remove('active');listenBtn.classList.remove('active');
+  if(statusEl.textContent.startsWith('🎤'))setStatus('SYSTEM READY');
+  if(!processing)systemState.textContent='ONLINE';
+}
+function setStatus(t){statusEl.textContent=t}
 
-async function handleUserMessage(msg) {
-  const cleanMsg = String(msg || '').trim();
-  if (!cleanMsg || processing) return;
+function addMessage(role,text){
+  const div=document.createElement('div');div.className='msg '+role;
+  div.innerHTML=`<span class="label">${role==='user'?'YOU:':'JARVIS:'}</span>${escapeHtml(text)}`;
+  transcript.appendChild(div);transcript.scrollTop=transcript.scrollHeight;
+}
+function escapeHtml(str){return String(str).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
+async function handleUserInput(text){
+  if(!text||!text.trim()||processing)return;
+  addMessage('user',text);
   let cfg;
-  try {
-    cfg = getApiConfig();
-  } catch (e) {
-    addMessage('user', cleanMsg);
-    addMessage('ai', '❌ ' + friendlyError(e));
-    setStatus('API ERROR', 'error');
-    settingsPanel.hidden = false;
-    return;
+  try{cfg=getApiConfig()}catch(e){speak('กรุณาใส่ API Key ก่อนครับ');addMessage('ai','⚠ '+e.message);settingsPanel.hidden=false;return}
+  processing=true;core.classList.add('processing');core.classList.remove('error');typing.hidden=false;stopBtn.hidden=true;
+  systemState.textContent='PROCESSING';matterState.textContent='FLOWING';setStatus('⚙ กำลังประมวลผล...');
+  conversationHistory.push({role:'user',content:text});
+  const t=performance.now();let reply=null,lastError=null;
+  try{
+    reply=await callProvider(cfg,conversationHistory);
+  }catch(e){
+    lastError=e;
   }
-
-  processing = true;
-  sendBtn.disabled = true;
-  typing.hidden = false;
-  addMessage('user', cleanMsg);
-  conversationHistory.push({ role: 'user', content: cleanMsg });
-  if (conversationHistory.length > 21) {
-    conversationHistory = [conversationHistory[0], ...conversationHistory.slice(-20)];
-  }
-
-  setStatus('PROCESSING', 'processing');
-  const start = performance.now();
-
-  try {
-    const reply = await callProvider(cfg, conversationHistory);
-    currentLatency = Math.round(performance.now() - start);
-    latencyEl.textContent = currentLatency + ' ms';
-    conversationHistory.push({ role: 'assistant', content: reply });
-    addMessage('ai', reply);
-    setStatus('SYSTEM READY');
-    speakText(reply);
-  } catch (err) {
-    conversationHistory.pop();
-    const errText = friendlyError(err);
-    addMessage('ai', '❌ ' + errText);
-    setStatus('API ERROR', 'error');
-  } finally {
-    processing = false;
-    sendBtn.disabled = false;
-    typing.hidden = true;
+  currentLatency=Math.round(performance.now()-t);latencyEl.textContent=currentLatency+' ms';
+  typing.hidden=true;processing=false;core.classList.remove('processing');
+  if(reply){
+    conversationHistory.push({role:'assistant',content:reply});addMessage('ai',reply);speak(reply);
+  }else{
+    const msg=friendlyError(lastError);
+    addMessage('ai','❌ '+msg);setStatus('SYSTEM ERROR');systemState.textContent='ERROR';matterState.textContent='UNSTABLE';core.classList.add('error');
+    setTimeout(()=>{core.classList.remove('error');systemState.textContent='ONLINE';matterState.textContent='STABLE';setStatus('SYSTEM READY')},2500);
   }
 }
 
-sendBtn.addEventListener('click', () => {
-  const val = textInput.value;
-  textInput.value = '';
-  handleUserMessage(val);
-});
+// --- FIXED VOICE LOGIC ---
+function speak(text){
+  if(!('speechSynthesis'in window))return;
+  speechSynthesis.cancel();
+  
+  // Clean text for better TTS
+  const clean=String(text).replace(/[*_`#>]/g,'').replace(/[\u{1F300}-\u{1FAFF}]/gu,'');
+  
+  const utter=new SpeechSynthesisUtterance(clean);
+  const selectedLang = langSelect.value;
+  utter.lang = selectedLang; 
+  utter.rate = selectedLang === 'th-TH' ? 1.0 : 1.05; // Thai sometimes sounds better slightly slower or normal
+  utter.pitch = .95;
+  utter.volume = 1;
 
-textInput.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') {
-    const val = textInput.value;
-    textInput.value = '';
-    handleUserMessage(val);
-  }
-});
-
-clearBtn.addEventListener('click', () => {
-  transcript.innerHTML = '';
-  conversationHistory = [{ role: 'system', content: SYSTEM_PROMPT }];
-  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-  setStatus('SYSTEM READY');
-});
-
-toggleSettings.addEventListener('click', () => {
-  settingsPanel.hidden = !settingsPanel.hidden;
-});
-
-const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-if (SpeechRecognition) {
-  recognition = new SpeechRecognition();
-  recognition.interimResults = false;
-  recognition.maxAlternatives = 1;
-
-  recognition.onstart = () => {
-    isListening = true;
-    listenBtn.classList.add('active');
-    waveform.classList.add('active');
-    setStatus('LISTENING', 'listening');
-  };
-
-  recognition.onresult = (event) => {
-    const spoken = event.results?.[0]?.[0]?.transcript || '';
-    if (spoken.trim()) {
-      handleUserMessage(spoken.trim());
+  // Wait for voices to be ready if they aren't yet
+  const setVoiceAndSpeak = () => {
+    const allVoices = speechSynthesis.getVoices();
+    if(allVoices.length === 0) {
+        // Retry shortly if voices are empty
+        setTimeout(setVoiceAndSpeak, 100);
+        return;
     }
+
+    // Find specific voice based on language
+    let preferredVoice = null;
+    
+    if (selectedLang === 'th-TH') {
+        // Prioritize Google Thai voices or any Thai voice
+        preferredVoice = allVoices.find(v => v.lang === 'th-TH' && (v.name.includes('Google') || v.name.includes('Premium'))) 
+                      || allVoices.find(v => v.lang === 'th-TH');
+    } else {
+        // English logic
+        preferredVoice = allVoices.find(v => v.lang === 'en-US' && /male|google|premium/i.test(v.name)) 
+                      || allVoices.find(v => v.lang.startsWith('en'));
+    }
+
+    if (preferredVoice) {
+        utter.voice = preferredVoice;
+        console.log(`Using voice: ${preferredVoice.name} (${preferredVoice.lang})`);
+    } else {
+        console.warn(`No specific voice found for ${selectedLang}, using default.`);
+    }
+
+    // Start Speaking
+    utter.onstart=()=>{
+        core.classList.add('speaking');core.classList.remove('listening','processing');
+        waveform.classList.add('active');systemState.textContent='SPEAKING';matterState.textContent='REACTIVE';
+        setStatus('🔊 กำลังตอบ...');stopBtn.hidden=false;
+    };
+    utter.onend=()=>{
+        core.classList.remove('speaking');waveform.classList.remove('active');
+        systemState.textContent='ONLINE';matterState.textContent='STABLE';
+        setStatus('SYSTEM READY');stopBtn.hidden=true;
+    };
+    utter.onerror=()=>{
+        core.classList.remove('speaking');waveform.classList.remove('active');
+        stopBtn.hidden=true;
+    };
+    
+    speechSynthesis.speak(utter);
   };
 
-  recognition.onerror = (event) => {
-    addMessage('ai', '⚠ ระบบรับเสียงแจ้งเตือน: ' + (event.error || 'ไม่สามารถรับเสียงได้'));
-    setStatus('VOICE READY');
-  };
-
-  recognition.onend = () => {
-    isListening = false;
-    listenBtn.classList.remove('active');
-    waveform.classList.remove('active');
-    if (!processing) setStatus('SYSTEM READY');
-  };
+  // Trigger the voice selection logic
+  setVoiceAndSpeak();
 }
 
-listenBtn.addEventListener('click', () => {
-  if (!recognition) {
-    addMessage('ai', '⚠ เบราว์เซอร์นี้ไม่รองรับ Web Speech API แนะนำให้พิมพ์ข้อความแทนค่ะ');
-    return;
-  }
-  if (isListening) {
-    recognition.stop();
-  } else {
-    recognition.lang = langSelect.value || 'th-TH';
-    try {
-      recognition.start();
-    } catch (_) {}
-  }
+// Ensure voices are loaded
+if('speechSynthesis' in window) {
+    speechSynthesis.onvoiceschanged = () => {
+        voicesLoaded = true;
+        // Optional: Pre-load logic here if needed
+    };
+    // Force trigger once
+    speechSynthesis.getVoices();
+}
+
+listenBtn.addEventListener('click',()=>{
+  if(!recognition){alert('เบราว์เซอร์ไม่รองรับ Web Speech API\nกรุณาใช้ Chrome หรือ Edge');return}
+  isListening?recognition.stop():startListening();
+});
+stopBtn.addEventListener('click',()=>{speechSynthesis.cancel();stopBtn.hidden=true;core.classList.remove('speaking');waveform.classList.remove('active');systemState.textContent='ONLINE';matterState.textContent='STABLE';setStatus('SYSTEM READY')});
+clearBtn.addEventListener('click',()=>{transcript.innerHTML='';conversationHistory=conversationHistory.slice(0,1);setStatus('SYSTEM READY')});
+sendBtn.addEventListener('click',()=>{const t=textInput.value.trim();if(t){handleUserInput(t);textInput.value=''}});
+textInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendBtn.click()}});
+langSelect.addEventListener('change',()=>{localStorage.setItem('jarvis_lang',langSelect.value);if(recognition)recognition.lang=langSelect.value});
+
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+  if(e.code==='Space'){e.preventDefault();listenBtn.click()}
+  if(e.key==='Escape'){speechSynthesis.cancel();stopBtn.hidden=true;core.classList.remove('speaking');waveform.classList.remove('active');setStatus('SYSTEM READY')}
+  if(e.key==='c'||e.key==='C')clearBtn.click();
 });
 
 /* ============================================================
-   API DIAGNOSTIC INSPECTOR
+   ENERGY MATTER FIELD
    ============================================================ */
-function renderInspector() {
-  const providerKey = providerSelect.value;
-  const providerCfg = PROVIDERS[providerKey];
-  const currentKey = sanitizeKey(apiKeyInput.value) || sanitizeKey(localStorage.getItem(storageKey(providerKey)));
-  const authHeaderPreview = providerKey === 'gemini'
-    ? 'Query Param (?key=...)'
-    : (currentKey ? `Authorization: Bearer ${maskKey(currentKey)}` : 'MISSING (No API Key)');
+const canvas=document.getElementById('energyCanvas'),ctx=canvas.getContext('2d');
+let W=0,H=0,dpr=1,particles=[],mouse={x:-9999,y:-9999,active:false},energyLevel=.74;
+const PARTICLES=Math.min(150,Math.max(85,Math.floor(window.innerWidth/10)));
 
-  inspectorContent.innerHTML = `
-    <div class="inspect-row"><span class="inspect-label">PROVIDER</span><span class="inspect-val highlight">${providerCfg.name}</span></div>
-    <div class="inspect-row"><span class="inspect-label">MODEL</span><span class="inspect-val">${modelSelect.value || 'N/A'}</span></div>
-    <div class="inspect-row"><span class="inspect-label">API KEY</span><span class="inspect-val ${currentKey ? 'highlight' : 'warn'}">${maskKey(currentKey)}</span></div>
-    <div class="inspect-row"><span class="inspect-label">AUTH HEADER</span><span class="inspect-val ${currentKey ? 'highlight' : 'warn'}">${authHeaderPreview}</span></div>
-    <div class="inspect-row"><span class="inspect-label">CORS PROXY</span><span class="inspect-val ${useProxyCheck.checked ? 'warn' : 'highlight'}">${useProxyCheck.checked ? 'ENABLED (May strip headers)' : 'DISABLED (Direct)'}</span></div>
-    <div class="inspect-row"><span class="inspect-label">LAST LATENCY</span><span class="inspect-val">${currentLatency ? currentLatency + ' ms' : '-- ms'}</span></div>
-  `;
+function resizeCanvas(){
+  dpr=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
+  canvas.width=W*dpr;canvas.height=H*dpr;canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0);
+  particles.length=0;
+  for(let i=0;i<PARTICLES;i++)particles.push(makeParticle(i));
+  particleCount.textContent=particles.length;
 }
+function makeParticle(i){
+  const a=Math.random()*Math.PI*2;
+  const radius=90+Math.random()*Math.min(W,H)*.42;
+  return{
+    angle:a,radius,x:W/2+Math.cos(a)*radius,y:H/2+Math.sin(a)*radius*.68,
+    size:.7+Math.random()*2.1,alpha:.15+Math.random()*.7,
+    speed:(.0008+Math.random()*.0022)*(Math.random()>.5?1:-1),
+    drift:.3+Math.random()*1.4,phase:Math.random()*Math.PI*2,
+    orbit:.7+Math.random()*.7
+  };
+}
+function drawEnergyMatter(time){
+  ctx.clearRect(0,0,W,H);
+  const cx=W/2,cy=H/2;
+  const activity=processing?1.45:(isListening?1.25:(speechSynthesis.speaking?1.35:1));
+  const attract=processing?1.8:1;
+  energyLevel=.65+.12*Math.sin(time*.0013)+(speechSynthesis.speaking?.2:0);
+  energyPct.textContent=Math.round(Math.max(0,Math.min(100,energyLevel*100)))+'%';
+  fieldPct.textContent=Math.round(88+10*Math.sin(time*.0007))+'%';
 
-inspectBtn.addEventListener('click', () => {
-  renderInspector();
-  inspectorOverlay.classList.add('show');
-});
-closeInspector.addEventListener('click', () => inspectorOverlay.classList.remove('show'));
-inspectorOverlay.addEventListener('click', (e) => {
-  if (e.target === inspectorOverlay) inspectorOverlay.classList.remove('show');
-});
+  for(let i=0;i<particles.length;i++){
+    const p=particles[i];
+    p.angle+=p.speed*activity;
+    const wobble=Math.sin(time*.001*p.drift+p.phase)*18;
+    let r=p.radius+wobble;
+    if(processing)r*=.88+Math.sin(time*.002+p.phase)*.05;
+    p.x=cx+Math.cos(p.angle)*r;
+    p.y=cy+Math.sin(p.angle)*r*.62;
+
+    if(mouse.active){
+      const dx=mouse.x-p.x,dy=mouse.y-p.y,d=Math.hypot(dx,dy);
+      if(d<180){p.x+=dx*.002;p.y+=dy*.002}
+    }
+
+    const pulse=.55+.45*Math.sin(time*.003+p.phase);
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.size*(.8+pulse*.5),0,Math.PI*2);
+    ctx.fillStyle=`rgba(0,212,255,${p.alpha*(.55+pulse*.45)})`;
+    ctx.shadowBlur=10;ctx.shadowColor='#00d4ff';ctx.fill();
+
+    if(i%2===0){
+      const tail=12+18*pulse;
+      ctx.beginPath();ctx.moveTo(p.x,p.y);
+      ctx.lineTo(p.x-Math.cos(p.angle)*tail,p.y-Math.sin(p.angle)*tail*.62);
+      ctx.strokeStyle=`rgba(0,212,255,${p.alpha*.18})`;ctx.lineWidth=.6;ctx.stroke();
+    }
+  }
+
+  /* dynamic connections */
+  for(let i=0;i<particles.length;i+=2){
+    for(let j=i+1;j<Math.min(i+9,particles.length);j++){
+      const a=particles[i],b=particles[j],dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy);
+      if(d<115){
+        ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
+        ctx.strokeStyle=`rgba(0,212,255,${(1-d/115)*.12})`;ctx.lineWidth=.6;ctx.stroke();
+      }
+    }
+  }
+
+  /* energy tendrils flowing around the core */
+  for(let k=0;k<7;k++){
+    const base=time*.0007*(k%2?-.8:.65)+k;
+    ctx.beginPath();
+    for(let s=0;s<=90;s++){
+      const a=base+s*.075;
+      const r=150+s*1.15+Math.sin(time*.002+s*.15+k)*10;
+      const x=cx+Math.cos(a)*r;
+      const y=cy+Math.sin(a)*r*.52;
+      s===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    }
+    ctx.strokeStyle=`rgba(${k%2?0:80},${k%2?255:212},${k%2?170:255},${.07+energyLevel*.06})`;
+    ctx.lineWidth=1.1;ctx.shadowBlur=12;ctx.shadowColor=k%2?'#00ffaa':'#00d4ff';ctx.stroke();
+  }
+  ctx.shadowBlur=0;
+  requestAnimationFrame(drawEnergyMatter);
+}
+canvas.addEventListener('pointermove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;mouse.active=true});
+canvas.addEventListener('pointerleave',()=>mouse.active=false);
+window.addEventListener('resize',resizeCanvas);
 
 /* ============================================================
-   ENERGY PARTICLE CANVAS
+   INIT
    ============================================================ */
-(function initEnergyCanvas() {
-  const canvas = document.getElementById('energyCanvas');
-  const ctx = canvas.getContext('2d');
-  let particles = [];
-  const count = 48;
-
-  function resize() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-  }
-
-  function spawn() {
-    particles = Array.from({ length: count }, () => ({
-      x: Math.random() * canvas.width,
-      y: Math.random() * canvas.height,
-      vx: (Math.random() - 0.5) * 0.6,
-      vy: (Math.random() - 0.5) * 0.6,
-      r: Math.random() * 2 + 0.8
-    }));
-    particleCount.textContent = particles.length;
-  }
-
-  function tick() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = 'rgba(0, 212, 255, 0.45)';
-    for (const p of particles) {
-      p.x += p.vx;
-      p.y += p.vy;
-      if (p.x < 0) p.x = canvas.width;
-      if (p.x > canvas.width) p.x = 0;
-      if (p.y < 0) p.y = canvas.height;
-      if (p.y > canvas.height) p.y = 0;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    requestAnimationFrame(tick);
-  }
-
-  window.addEventListener('resize', resize);
-  resize();
-  spawn();
-  tick();
-})();
-
-// INIT
 loadProviderConfig();
-addMessage('ai', 'พร้อมใช้งานค่ะ ชินอิจิ หากพบข้อความแจ้งเตือนเรื่อง Authentication Header ให้ตรวจสอบ API Key และกด SAVE CONFIG ใหม่ได้เลยค่ะ');
+resizeCanvas();
+requestAnimationFrame(drawEnergyMatter);
+console.log('%c🤖 JARVIS Multi-API System Online','color:#00d4ff;font-size:16px;font-weight:bold');
+console.log('Providers: Gemini (Free) / OpenAI / Groq / OpenRouter / Custom');
+console.log('Energy Matter Field: ONLINE');
+
+if(!apiKeyInput.value){
+  settingsPanel.hidden=false;
+  providerBadge.textContent='⚙ ใส่ API Key';
+  providerBadge.className='provider-badge';
+}
 </script>
 </body>
 </html>
